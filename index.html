@@ -36,8 +36,20 @@ button.link{background:none;color:var(--muted);padding:6px 0;font-weight:500}
 <body>
 <main id="app"></main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+window.addEventListener("error", function (e) {
+  var p = document.createElement("p");
+  p.className = "err";
+  p.textContent = "Błąd: " + e.message;
+  document.getElementById("app").prepend(p);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+if (typeof supabase === "undefined") {
+  document.getElementById("app").innerHTML = '<h1>Nie załadowano biblioteki</h1><p class="muted">Sprawdź połączenie z internetem i odśwież stronę.</p>';
+  throw new Error("Biblioteka Supabase nie została załadowana");
+}
 const SUPABASE_URL = "https://oxupyptzjtxxcrfakgrt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Bufvp5WRhAmX8Tvf7hyIMw_pLdDzgBN";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -172,7 +184,7 @@ async function route(session) {
   await loadExercises();
   state.current ? viewExercise() : viewList();
 }
-sb.auth.onAuthStateChange((_evt, session) => route(session));
+sb.auth.onAuthStateChange((_evt, session) => setTimeout(() => route(session), 0));
 sb.auth.getSession().then(({ data }) => route(data.session));
 </script>
 </body>
