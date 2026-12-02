@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dziennik">
+<meta name="theme-color" content="#15171c">
+<title>Dziennik treningowy</title>
+<style>
+:root{--bg:#15171c;--card:#1f232a;--line:#2e343d;--text:#eceff3;--muted:#8f98a5;--accent:#e2a23b;--danger:#e0675a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
+h1{font-size:26px;margin:8px 0 16px}
+h2{font-size:20px;margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;border:0;border-radius:10px;padding:13px 16px;background:var(--accent);color:#1a1405;font-weight:600}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.link{background:none;color:var(--muted);padding:6px 0;font-weight:500}
+.list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.item{width:100%;text-align:left;background:var(--card);color:var(--text);font-weight:500;display:flex;justify-content:space-between;gap:12px}
+.item small{color:var(--muted);font-weight:400}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-top:14px}
+.muted{color:var(--muted)}
+.err{color:var(--danger);margin-top:10px;min-height:1.4em}
+.set{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg);border-top:1px solid var(--line)}
+.bar button{width:100%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://oxupyptzjtxxcrfakgrt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Bufvp5WRhAmX8Tvf7hyIMw_pLdDzgBN";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const state = { user: null, exercises: [], query: "", current: null, prev: [], draft: [], msg: "" };
+const app = document.getElementById("app");
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = v => parseFloat(String(v).replace(",", "."));
+const fmt = n => String(n).replace(".", ",");
+
+/* ---------- auth ---------- */
+function viewAuth() {
+  app.innerHTML = `
+    <h1>Dziennik treningowy</h1>
+    <input id="email" type="email" placeholder="E-mail" autocomplete="email">
+    <div style="height:8px"></div>
+    <input id="pass" type="password" placeholder="Hasło (min. 6 znaków)" autocomplete="current-password">
+    <div class="row" style="margin-top:12px">
+      <button onclick="signIn()" style="flex:1">Zaloguj</button>
+      <button class="ghost" onclick="signUp()" style="flex:1">Załóż konto</button>
+    </div>
+    <div class="err" id="err">${esc(state.msg)}</div>`;
+}
+async function signIn() {
+  const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+  if (error) { state.msg = "Nie udało się zalogować: " + error.message; viewAuth(); }
+}
+async function signUp() {
+  const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: pass.value });
+  if (error) { state.msg = "Nie udało się założyć konta: " + error.message; return viewAuth(); }
+  state.msg = data.session ? "" : "Konto utworzone. Potwierdź adres e-mail w wiadomości i zaloguj się.";
+  viewAuth();
+}
+async function signOut() { await sb.auth.signOut(); }
+
+/* ---------- list ---------- */
+async function loadExercises() {
+  const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
+  if (error) { state.msg = "Nie udało się pobrać ćwiczeń: " + error.message; }
+  state.exercises = data || [];
+}
+function viewList() {
+  const q = state.query.toLowerCase();
+  const items = state.exercises.filter(e =>
+    e.name.toLowerCase().includes(q) || (e.muscle_group || "").toLowerCase().includes(q));
+  const total = state.draft.reduce((n, d) => n + d.sets.length, 0);
+  app.innerHTML = `
+    <div class="row between"><h1 style="margin:0">Ćwiczenia</h1><button class="link" onclick="signOut()">Wyloguj</button></div>
+    <div style="height:12px"></div>
+    <input id="q" type="search" placeholder="Szukaj ćwiczenia lub partii" value="${esc(state.query)}" oninput="state.query=this.value;viewList();document.getElementById('q').focus()">
+    <div class="err">${esc(state.msg)}</div>
+    <div class="list">
+      ${items.map(e => `<button class="item" onclick="openExercise('${e.id}')"><span>${esc(e.name)}</span><small>${esc(e.muscle_group || "")}</small></button>`).join("") || '<p class="muted">Brak pasujących ćwiczeń.</p>'}
+    </div>
+    ${total ? `<div class="bar"><button onclick="saveWorkout()">Zapisz trening (${total} ${total === 1 ? "seria" : "serii"})</button></div>` : ""}`;
+}
+
+/* ---------- exercise ---------- */
+async function openExercise(id) {
+  state.current = state.exercises.find(e => e.id === id);
+  state.prev = [];
+  viewExercise();
+  const { data } = await sb.from("sets")
+    .select("set_number,weight_kg,reps,workout_id,workouts!inner(performed_at)")
+    .eq("exercise_id", id).limit(300);
+  if (data && data.length) {
+    data.sort((a, b) => new Date(b.workouts.performed_at) - new Date(a.workouts.performed_at));
+    const last = data[0].workout_id;
+    state.prev = data.filter(s => s.workout_id === last).sort((a, b) => a.set_number - b.set_number);
+    state.prevDate = new Date(data[0].workouts.performed_at).toLocaleDateString("pl-PL");
+  }
+  viewExercise();
+}
+function entryFor(id) { return state.draft.find(d => d.exercise_id === id); }
+function viewExercise() {
+  const e = state.current, entry = entryFor(e.id);
+  const prev = state.prev.length
+    ? state.prev.map((s, i) => `<div class="set"><span>Seria ${i + 1}</span><span>${fmt(s.weight_kg)} kg × ${s.reps}</span></div>`).join("")
+    : '<p class="muted" style="margin:0">Brak wcześniejszych serii tego ćwiczenia.</p>';
+  const today = entry && entry.sets.length
+    ? entry.sets.map((s, i) => `<div class="set"><span>Seria ${i + 1}</span><span>${fmt(s.weight)} kg × ${s.reps} <button class="link" onclick="removeSet(${i})">usuń</button></span></div>`).join("")
+    : '<p class="muted" style="margin:0">Nie dodano jeszcze serii.</p>';
+  const lastW = entry && entry.sets.length ? entry.sets[entry.sets.length - 1] : null;
+  app.innerHTML = `
+    <button class="link" onclick="state.current=null;viewList()">‹ Wszystkie ćwiczenia</button>
+    <h1 style="margin-top:4px">${esc(e.name)}</h1>
+    <div class="card"><h2>Ostatnio${state.prevDate && state.prev.length ? " (" + state.prevDate + ")" : ""}</h2><div style="margin-top:8px">${prev}</div></div>
+    <div class="card"><h2>Dzisiaj</h2><div style="margin:8px 0 12px">${today}</div>
+      <div class="row">
+        <input id="w" inputmode="decimal" placeholder="kg" value="${lastW ? fmt(lastW.weight) : ""}">
+        <input id="r" inputmode="numeric" placeholder="powt." value="${lastW ? lastW.reps : ""}">
+      </div>
+      <div class="err" id="err"></div>
+      <button onclick="addSet()" style="width:100%">Dodaj serię</button>
+    </div>
+    ${state.draft.length ? `<div class="bar"><button onclick="saveWorkout()">Zapisz trening</button></div>` : ""}`;
+}
+function addSet() {
+  const weight = num(w.value), reps = parseInt(r.value, 10);
+  if (isNaN(weight) || weight < 0 || !reps || reps < 1) { err.textContent = "Wpisz ciężar i liczbę powtórzeń."; return; }
+  let entry = entryFor(state.current.id);
+  if (!entry) { entry = { exercise_id: state.current.id, name: state.current.name, sets: [] }; state.draft.push(entry); }
+  entry.sets.push({ weight, reps });
+  viewExercise();
+}
+function removeSet(i) {
+  const entry = entryFor(state.current.id);
+  entry.sets.splice(i, 1);
+  if (!entry.sets.length) state.draft = state.draft.filter(d => d !== entry);
+  viewExercise();
+}
+
+/* ---------- save ---------- */
+async function saveWorkout() {
+  const rows = [];
+  const { data: wk, error } = await sb.from("workouts").insert({ user_id: state.user.id }).select().single();
+  if (error) { alert("Nie udało się zapisać treningu: " + error.message); return; }
+  state.draft.forEach(d => d.sets.forEach((s, i) =>
+    rows.push({ workout_id: wk.id, exercise_id: d.exercise_id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
+  const { error: e2 } = await sb.from("sets").insert(rows);
+  if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
+  state.draft = []; state.current = null; state.msg = "Trening zapisany.";
+  viewList();
+  state.msg = "";
+}
+
+/* ---------- start ---------- */
+async function route(session) {
+  state.user = session ? session.user : null;
+  if (!state.user) return viewAuth();
+  await loadExercises();
+  state.current ? viewExercise() : viewList();
+}
+sb.auth.onAuthStateChange((_evt, session) => route(session));
+sb.auth.getSession().then(({ data }) => route(data.session));
+</script>
+</body>
+</html>
