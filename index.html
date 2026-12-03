@@ -52,7 +52,7 @@ summary::-webkit-details-marker{display:none}
 .hx b{display:block;margin-top:10px}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:center;margin-top:10px}
 .ht p{margin:0 0 4px;font-size:14px;line-height:1.35}
-.fig{position:relative;aspect-ratio:300/230;background:var(--s1);border-radius:16px;overflow:hidden}
+.fig{position:relative;aspect-ratio:300/250;background:var(--s1);border-radius:16px;overflow:hidden}
 .fig .pa,.fig .pb{position:absolute;inset:0}
 .fig svg{width:100%;height:100%;display:block}
 .pa{animation:fa 2.4s infinite}.pb{animation:fb 2.4s infinite}
@@ -150,7 +150,100 @@ function cable(top) {
   return m + body(p) + arm(p) + C(p.hand, 5, DK);
 }
 
+
+const W = s => `<g transform="translate(30 60) scale(.8)">${s}</g>`;
+const HL = (a, b, off, k = 0.2) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * off, ny = dx / l * off; return L([a[0] + dx * k + nx, a[1] + dy * k + ny], [a[0] + dx * (1 - k) + nx, a[1] + dy * (1 - k) + ny], 7, RD); };
+const STAND = () => ({ head: [150, 72], sh: [150, 100], hip: [150, 190], knee: [152, 244], ank: [150, 294], fx: 12 });
+const pr = (k, h) => k === "db" ? dbEnd(h) : barEnd(h);
+function curl(t, kind) {
+  const p = { ...STAND(), el: [154, 150], hand: t ? [190, 126] : [160, 196] };
+  let s = kind === "cable" ? L([226, 60], [226, 300], 6, EQ) + C([214, 290], 6, CB) + L([214, 290], p.hand, 2, "#5a6472") : "";
+  return W(s + body(p) + arm(p) + HL(p.sh, p.el, -3, 0.15) + (kind === "cable" ? C(p.hand, 5, DK) : pr(kind, p.hand)));
+}
+function pushdown(t) {
+  const p = { ...STAND(), el: [154, 150], hand: t ? [158, 200] : [190, 126] };
+  const m = L([226, 50], [226, 300], 6, EQ) + L([226, 50], [190, 50], 6, EQ) + C([190, 56], 6, CB) + L([190, 62], p.hand, 2, "#5a6472");
+  return W(m + body(p) + arm(p) + HL(p.sh, p.el, 3, 0.15) + C(p.hand, 5, DK));
+}
+function ohp(t, kind, seated) {
+  const p = seated ? { head: [150, 100], sh: [150, 128], hip: [150, 214], knee: [206, 214], ank: [210, 290], fx: 12 } : STAND();
+  Object.assign(p, t ? { el: [152, p.sh[1] - 42], hand: [152, p.sh[1] - 84] } : { el: [146, p.sh[1] + 36], hand: [158, p.sh[1] + 4] });
+  const m = seated ? L([128, 100], [128, 214], 14, EQ) + R(122, 216, 86, 12, EQ) + L([150, 228], [150, 300], 8, EQ) : "";
+  return W(m + body(p) + arm(p) + C([p.sh[0] + 4, p.sh[1] + 3], 8, RD) + pr(kind, p.hand));
+}
+function frontRaise(t) {
+  const p = { ...STAND(), el: t ? [192, 104] : [152, 146], hand: t ? [236, 106] : [156, 192] };
+  return W(body(p) + arm(p) + L([158, 98], [166, 106], 9, RD) + dbEnd(p.hand));
+}
+function squat(t, kind) {
+  const p = t ? { head: [143, 94], sh: [136, 122], hip: [116, 206], knee: [178, 196], ank: [160, 292], fx: 12 } : STAND();
+  const a = kind === "front" ? [[22, 16], [8, -4]] : kind === "goblet" ? [[14, 34], [18, 22]] : [[-16, 16], [-4, -4]];
+  p.el = [p.sh[0] + a[0][0], p.sh[1] + a[0][1]]; p.hand = [p.sh[0] + a[1][0], p.sh[1] + a[1][1]];
+  const rail = kind === "smith" ? L([p.sh[0] + 50, 70], [p.sh[0] + 50, 300], 6, EQ) + L(p.hand, [p.sh[0] + 50, p.hand[1]], 4, EQ) : "";
+  return W(rail + body(p) + HL(p.hip, p.knee, -4, 0.2) + arm(p) + pr(kind === "goblet" ? "db" : "bar", p.hand));
+}
+function deadlift(t) {
+  const p = t ? { ...STAND(), el: [152, 146], hand: [154, 196] } : { head: [206, 150], sh: [184, 166], hip: [118, 204], knee: [182, 238], ank: [150, 292], fx: 12, el: [186, 214], hand: [186, 262] };
+  const pl = t ? [154, 214] : [186, 280];
+  return W(body(p) + HL(p.sh, p.hip, 8, 0.2) + arm(p) + C(pl, 20, PT) + C(pl, 5, EQ));
+}
+function pullup(t) {
+  const p = t ? { head: [152, 52], sh: [152, 80], hip: [152, 166], knee: [154, 206], ank: [152, 244], el: [176, 64], hand: [158, 38], fx: 6 } : { head: [152, 106], sh: [152, 134], hip: [152, 220], knee: [154, 258], ank: [152, 288], el: [156, 86], hand: [158, 38], fx: 6 };
+  const m = L([226, 34], [226, 300], 6, EQ) + L([226, 34], [158, 34], 6, EQ);
+  return W(m + body(p) + HL(p.sh, p.hip, 8, 0.1) + arm(p));
+}
+function pulldown(t) {
+  const p = { head: [140, 122], sh: [140, 150], hip: [142, 236], knee: [200, 224], ank: [202, 292], fx: 12, ...(t ? { el: [130, 174], hand: [164, 134] } : { el: [160, 104], hand: [172, 56] }) };
+  const m = L([230, 40], [230, 300], 6, EQ) + L([230, 40], [196, 40], 6, EQ) + C([196, 46], 6, CB) + L([196, 52], p.hand, 2, "#5a6472") + R(116, 238, 70, 12, EQ) + L([150, 250], [150, 300], 8, EQ) + L([186, 208], [218, 208], 12, EQ);
+  return W(m + body(p) + HL(p.sh, p.hip, 8, 0.15) + arm(p) + C(p.hand, 5, DK));
+}
+function seatedRow(t) {
+  const p = { head: [124, 112], sh: [126, 140], hip: [110, 226], knee: [188, 210], ank: [206, 262], fx: 12, ...(t ? { el: [96, 178], hand: [150, 188] } : { el: [162, 152], hand: [196, 176] }) };
+  const m = R(80, 228, 70, 12, EQ) + L([120, 240], [120, 300], 8, EQ) + L([220, 236], [220, 296], 10, EQ) + L(p.hand, [256, p.hand[1] + 10], 2, "#5a6472") + C([256, p.hand[1] + 10], 6, CB);
+  return W(m + body(p) + HL(p.sh, p.hip, 8, 0.15) + arm(p) + C(p.hand, 5, DK));
+}
+function bentRow(t) {
+  const p = { head: [216, 142], sh: [192, 154], hip: [116, 196], knee: [172, 242], ank: [150, 292], fx: 12, ...(t ? { el: [158, 176], hand: [184, 204] } : { el: [194, 198], hand: [194, 240] }) };
+  return W(body(p) + HL(p.sh, p.hip, 8, 0.2) + arm(p) + C(p.hand, 16, PT) + C(p.hand, 5, EQ));
+}
+function plank(t) {
+  const p = { head: [86, 246], sh: [112, 254], hip: [188, t ? 262 : 271], knee: [226, 274], ank: [262, 286], fx: 12, face: -3, el: [112, 288], hand: [152, 291] };
+  return body(p) + HL(p.sh, p.hip, 8, 0.3) + arm(p);
+}
+function dips(t) {
+  const p = t ? { head: [150, 124], sh: [146, 150], hip: [140, 236], knee: [116, 272], ank: [92, 296], fx: -8, el: [120, 160], hand: [152, 170] } : { head: [150, 86], sh: [146, 112], hip: [142, 198], knee: [116, 240], ank: [92, 276], fx: -8, el: [148, 142], hand: [152, 170] };
+  return W(L([130, 172], [190, 172], 8, EQ) + L([190, 172], [190, 300], 8, EQ) + body(p) + arm(p) + HL(p.sh, p.el, 3, 0.15));
+}
+function hipThrust(t) {
+  const p = t ? { head: [88, 206], sh: [112, 214], hip: [172, 214], knee: [222, 236], ank: [226, 292], fx: 12 } : { head: [88, 212], sh: [112, 220], hip: [168, 268], knee: [214, 238], ank: [226, 292], fx: 12 };
+  const h = [p.hip[0] - 6, p.hip[1] - 14];
+  const bench = R(60, 230, 70, 14, EQ) + L([76, 244], [76, 300], 8, EQ) + L([116, 244], [116, 300], 8, EQ);
+  return bench + body(p) + C([p.hip[0] + 2, p.hip[1] - 2], 11, RD) + L(p.sh, h, 11, SK) + C(h, 6, SK) + C([p.hip[0], p.hip[1] - 16], 17, PT) + C([p.hip[0], p.hip[1] - 16], 5, EQ);
+}
+function legSeat(t, curlMode) {
+  const straight = curlMode ? !t : t;
+  const p = { head: [116, 124], sh: [116, 150], hip: [120, 236], knee: [180, 232], ank: straight ? [236, 222] : [182, 290], fx: 12, el: [140, 182], hand: [158, 206] };
+  const m = L([98, 124], [98, 240], 14, EQ) + R(96, 242, 92, 12, EQ) + L([140, 254], [140, 300], 8, EQ);
+  return m + body(p) + HL(p.hip, p.knee, curlMode ? 6 : -4, 0.2) + arm(p) + C([p.ank[0] - 4, p.ank[1] - 8], 7, CB);
+}
+const MORE = {
+  "Uginanie ramion ze sztangą": t => curl(t, "bar"), "Uginanie ramion z łamaną sztangą": t => curl(t, "bar"),
+  "Uginanie ramion z hantlami": t => curl(t, "db"), "Uginanie młotkowe": t => curl(t, "db"),
+  "Uginanie ramion na wyciągu dolnym": t => curl(t, "cable"),
+  "Prostowanie ramion na wyciągu": pushdown, "Prostowanie ramion jedną ręką na wyciągu": pushdown,
+  "Wyciskanie żołnierskie": t => ohp(t, "bar", false), "Wyciskanie hantli siedząc": t => ohp(t, "db", true), "Arnoldki": t => ohp(t, "db", true),
+  "Unoszenie hantli przodem": frontRaise,
+  "Przysiad ze sztangą": t => squat(t, "back"), "Przysiad przedni": t => squat(t, "front"), "Przysiad goblet": t => squat(t, "goblet"), "Przysiad na suwnicy Smitha": t => squat(t, "smith"),
+  "Martwy ciąg": deadlift, "Martwy ciąg sumo": deadlift,
+  "Podciąganie nachwytem": pullup, "Podciąganie podchwytem": pullup,
+  "Ściąganie drążka wyciągu górnego": pulldown, "Ściąganie drążka wąskim chwytem": pulldown,
+  "Wiosłowanie na wyciągu siedząc": seatedRow, "Wiosłowanie na maszynie": seatedRow,
+  "Wiosłowanie sztangą": bentRow, "Wiosłowanie sztangą podchwytem": bentRow,
+  "Deska": plank, "Dipy na poręczach": dips, "Hip thrust": hipThrust,
+  "Prostowanie nóg siedząc": t => legSeat(t, false), "Uginanie nóg siedząc": t => legSeat(t, true),
+};
 const MAP = {
+  ...MORE,
   "Wyciskanie sztangi leżąc": t => flat(t, "bar"),
   "Wyciskanie hantli leżąc": t => flat(t, "db"),
   "Wyciskanie na suwnicy Smitha": t => flat(t, "smith"),
@@ -175,10 +268,40 @@ const DESC = {
   "Pompki": ["Klatka piersiowa", "triceps, barki, mięśnie brzucha", "Ciało w jednej linii od głowy do pięt."],
   "Wyciskanie na maszynie": ["Klatka piersiowa", "triceps, przednie części barków", "Ustaw siedzisko tak, by uchwyty były na wysokości środka klatki."],
   "Rozpiętki na maszynie": ["Klatka piersiowa (ściąganie do środka)", "przednie części barków", "Spinaj klatkę na końcu ruchu, nie zginaj nadgarstków."],
-  "Krzyżowanie linek wyciągu": ["Klatka piersiowa (wewnętrzna część)", "przednie części barków", "Lekki skłon tułowia, dłonie schodzą się przed klatką."]
+  "Krzyżowanie linek wyciągu": ["Klatka piersiowa (wewnętrzna część)", "przednie części barków", "Lekki skłon tułowia, dłonie schodzą się przed klatką."],
+  "Uginanie ramion ze sztangą": ["Biceps", "przedramiona, przednie części barków", "Łokcie przy tułowiu, bez bujania plecami."],
+  "Uginanie ramion z hantlami": ["Biceps", "przedramiona", "Kontroluj opuszczanie, nie rzucaj ciężaru."],
+  "Uginanie młotkowe": ["Biceps i mięsień ramienno-promieniowy", "przedramiona", "Chwyt neutralny, kciuki skierowane w górę."],
+  "Uginanie ramion z łamaną sztangą": ["Biceps", "przedramiona", "Łamany gryf odciąża nadgarstki."],
+  "Uginanie ramion na wyciągu dolnym": ["Biceps", "przedramiona", "Linka daje stałe napięcie w całym ruchu."],
+  "Prostowanie ramion na wyciągu": ["Triceps", "mięśnie przedramion", "Łokcie przyklejone do boków tułowia."],
+  "Prostowanie ramion jedną ręką na wyciągu": ["Triceps", "przedramię", "Łokieć nieruchomo przy tułowiu."],
+  "Wyciskanie żołnierskie": ["Barki", "triceps, górna część klatki, mięśnie core", "Napnij brzuch i pośladki, sztanga idzie nad głowę."],
+  "Wyciskanie hantli siedząc": ["Barki", "triceps", "Plecy oparte, hantle wyciskasz nad głowę."],
+  "Arnoldki": ["Barki (wszystkie części)", "triceps", "Obrót nadgarstków w trakcie wyciskania."],
+  "Unoszenie hantli przodem": ["Przednie części barków", "górna część klatki", "Unoś do wysokości barków, bez bujania."],
+  "Przysiad ze sztangą": ["Czworogłowe ud i pośladki", "dwugłowe ud, mięśnie core", "Kolana w linii stóp, plecy proste."],
+  "Przysiad przedni": ["Czworogłowe ud", "pośladki, górna część pleców, core", "Sztanga na przodzie barków, łokcie wysoko."],
+  "Przysiad goblet": ["Czworogłowe ud i pośladki", "core", "Hantel przy klatce, dobry do nauki przysiadu."],
+  "Przysiad na suwnicy Smitha": ["Czworogłowe ud i pośladki", "dwugłowe ud", "Stopy lekko przed sztangą."],
+  "Martwy ciąg": ["Prostowniki grzbietu, pośladki, dwugłowe ud", "trapezy, przedramiona", "Sztanga blisko nóg, plecy proste."],
+  "Martwy ciąg sumo": ["Pośladki, przywodziciele, dwugłowe ud", "prostowniki grzbietu", "Szeroka postawa, stopy skierowane na zewnątrz."],
+  "Podciąganie nachwytem": ["Najszerszy grzbietu", "biceps, tylne części barków", "Pełny zwis, broda nad drążek."],
+  "Podciąganie podchwytem": ["Najszerszy grzbietu i biceps", "tylne części barków", "Chwyt na szerokość barków."],
+  "Ściąganie drążka wyciągu górnego": ["Najszerszy grzbietu", "biceps, tylne części barków", "Ściągaj drążek do górnej części klatki."],
+  "Ściąganie drążka wąskim chwytem": ["Najszerszy grzbietu", "biceps", "Łokcie blisko tułowia."],
+  "Wiosłowanie na wyciągu siedząc": ["Środek pleców", "biceps, tylne części barków", "Ściągaj łopatki, tułów prosto."],
+  "Wiosłowanie na maszynie": ["Środek pleców", "biceps, tylne części barków", "Klatka oparta o podpórkę, ściągaj łopatki."],
+  "Wiosłowanie sztangą": ["Środek pleców i najszerszy", "biceps, prostowniki grzbietu", "Tułów prawie równolegle do podłogi, sztanga do brzucha."],
+  "Wiosłowanie sztangą podchwytem": ["Najszerszy grzbietu", "biceps, środek pleców", "Podchwyt mocniej angażuje biceps."],
+  "Deska": ["Mięśnie brzucha i core", "barki, pośladki", "Ciało w linii prostej, brzuch napięty."],
+  "Dipy na poręczach": ["Triceps i dolna część klatki", "przednie części barków", "Pochylony tułów mocniej angażuje klatkę."],
+  "Hip thrust": ["Pośladki", "dwugłowe ud, prostowniki grzbietu", "Na górze mocno napnij pośladki."],
+  "Prostowanie nóg siedząc": ["Czworogłowe ud", "mięśnie stabilizujące kolano", "Nie wyrzucaj nóg, kontroluj ruch."],
+  "Uginanie nóg siedząc": ["Dwugłowe ud", "łydki", "Kontroluj ruch w obie strony."]
 };
 const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
-const panel = (n, top) => `<svg viewBox="0 80 300 230" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
+const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
 const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
