@@ -5,37 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dziennik">
-<meta name="theme-color" content="#15171c">
+<meta name="theme-color" content="#0f1318">
 <title>Dziennik treningowy</title>
 <style>
-:root{--bg:#15171c;--card:#1f232a;--line:#2e343d;--text:#eceff3;--muted:#8f98a5;--accent:#e2a23b;--danger:#e0675a}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif}
-main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
-h1{font-size:26px;margin:8px 0 16px}
-h2{font-size:20px;margin:0}
-.row{display:flex;gap:8px;align-items:center}
+:root{--bg:#0f1318;--s1:#171d24;--s2:#212a34;--line:#2a3440;--tx:#f1f3f5;--mu:#8795a6;--ac:#4f8cff;--bad:#e5594f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 150px)}
+h1{font-size:30px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.02em}
+h2{font-size:13px;margin:0 0 8px;color:var(--mu);font-weight:600}
+p{margin:0}
+.mu{color:var(--mu)}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center}
 .between{justify-content:space-between}
-input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
-input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button{font:inherit;border:0;border-radius:10px;padding:13px 16px;background:var(--accent);color:#1a1405;font-weight:600}
-button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-button.link{background:none;color:var(--muted);padding:6px 0;font-weight:500}
-.list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.item{width:100%;text-align:left;background:var(--card);color:var(--text);font-weight:500;display:flex;justify-content:space-between;gap:12px}
-.item small{color:var(--muted);font-weight:400}
-.card{background:var(--card);border-radius:12px;padding:14px;margin-top:14px}
-.muted{color:var(--muted)}
-.err{color:var(--danger);margin-top:10px;min-height:1.4em}
-.set{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;background:var(--ac);color:#fff;font-weight:650}
+button:active{opacity:.8}
+button.ghost{background:var(--s2);color:var(--tx)}
+button.link{background:none;color:var(--mu);padding:8px 0;font-weight:500}
+input[type=text],input[type=email],input[type=password],input[type=search],input:not([type]){width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font-size:17px}
+input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 6px;padding:0 16px 4px;scrollbar-width:none}
+.chip{flex:none;background:var(--s1);color:var(--mu);border:1px solid var(--line);padding:9px 14px;border-radius:99px;font-weight:550}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.ex{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);color:var(--tx);padding:16px;margin-top:8px;font-weight:550}
+.ex span.n{flex:1}
+.ex small{color:var(--mu);font-weight:450}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.card{background:var(--s1);border-radius:18px;padding:16px;margin-top:14px}
+.set{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
 .set:first-of-type{border-top:0}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg);border-top:1px solid var(--line)}
-.bar button{width:100%}
+.step{display:flex;align-items:stretch;gap:8px;flex:1}
+.step button{width:52px;padding:0;font-size:26px;background:var(--s2);color:var(--tx)}
+.step input{text-align:center;font-size:28px;font-weight:700;padding:12px 4px}
+.lab{font-size:13px;color:var(--mu);margin:14px 0 6px;font-weight:600}
+.err{color:var(--bad);min-height:1.4em;margin-top:10px}
+.save{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);padding:10px 16px;max-width:560px;margin:0 auto}
+.save button{width:100%;padding:16px;background:var(--tx);color:var(--bg)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--s1);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:16px 0;font-weight:600}
+nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--ac)}
+details{background:var(--s1);border-radius:18px;margin-top:10px;padding:0 16px}
+summary{list-style:none;padding:16px 0;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.hx{padding:0 0 14px}
+.hx b{display:block;margin-top:10px}
 </style>
 </head>
 <body>
 <main id="app"></main>
-
 <script>
 window.addEventListener("error", function (e) {
   var p = document.createElement("p");
@@ -47,144 +65,288 @@ window.addEventListener("error", function (e) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 if (typeof supabase === "undefined") {
-  document.getElementById("app").innerHTML = '<h1>Nie załadowano biblioteki</h1><p class="muted">Sprawdź połączenie z internetem i odśwież stronę.</p>';
+  document.getElementById("app").innerHTML = '<h1>Nie załadowano biblioteki</h1><p class="mu">Sprawdź połączenie z internetem i odśwież stronę.</p>';
   throw new Error("Biblioteka Supabase nie została załadowana");
 }
-const SUPABASE_URL = "https://oxupyptzjtxxcrfakgrt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Bufvp5WRhAmX8Tvf7hyIMw_pLdDzgBN";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const state = { user: null, exercises: [], query: "", current: null, prev: [], draft: [], msg: "" };
+const sb = supabase.createClient("https://oxupyptzjtxxcrfakgrt.supabase.co", "sb_publishable_Bufvp5WRhAmX8Tvf7hyIMw_pLdDzgBN");
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
-
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const num = v => parseFloat(String(v).replace(",", "."));
 const fmt = n => String(n).replace(".", ",");
+const num = v => parseFloat(String(v).replace(",", "."));
+const pl = (n, a) => n === 1 ? a[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? a[1] : a[2];
+const PLATES = ["#e5594f", "#4f8cff", "#f2c14e", "#3fb27f", "#e8ebef", "#b58cf0", "#f08a4b", "#5cc8d7"];
+const groups = () => [...new Set(S.ex.map(e => e.muscle_group).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pl"));
+const color = g => PLATES[Math.max(0, groups().indexOf(g)) % PLATES.length];
+const draftSets = () => S.draft.reduce((n, d) => n + d.sets.length, 0);
+const entry = id => S.draft.find(d => d.id === id);
+
+function nav() {
+  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Start</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button></nav>`;
+}
+function go(t) { S.tab = t; S.cur = null; S.edit = null; render(); }
+function saveBar() {
+  const n = draftSets();
+  return n ? `<div class="save"><button onclick="saveWorkout()">Zakończ i zapisz: ${n} ${pl(n, ["seria", "serie", "serii"])}</button></div>` : "";
+}
 
 /* ---------- auth ---------- */
 function viewAuth() {
-  app.innerHTML = `
-    <h1>Dziennik treningowy</h1>
-    <input id="email" type="email" placeholder="E-mail" autocomplete="email">
-    <div style="height:8px"></div>
-    <input id="pass" type="password" placeholder="Hasło (min. 6 znaków)" autocomplete="current-password">
-    <div class="row" style="margin-top:12px">
-      <button onclick="signIn()" style="flex:1">Zaloguj</button>
-      <button class="ghost" onclick="signUp()" style="flex:1">Załóż konto</button>
-    </div>
-    <div class="err" id="err">${esc(state.msg)}</div>`;
+  const up = S.mode === "up";
+  app.innerHTML = `<form onsubmit="event.preventDefault();doAuth()" style="padding-top:12vh"><h1>Dziennik</h1><p class="mu" style="margin-bottom:24px">Zapisuj serie i zawsze wiedz, ile zrobiłeś ostatnio.</p>
+    ${up ? '<input id="nick" name="nickname" placeholder="Twój nick lub imię" autocomplete="nickname" maxlength="20"><div style="height:10px"></div>' : ""}
+    <input id="email" type="email" name="email" placeholder="E-mail" autocomplete="${up ? "email" : "username"}"><div style="height:10px"></div>
+    <input id="pass" type="password" name="password" placeholder="Hasło, min. 6 znaków" autocomplete="${up ? "new-password" : "current-password"}">
+    <button type="submit" style="width:100%;margin-top:14px">${up ? "Załóż konto" : "Zaloguj"}</button>
+    <button type="button" class="link" style="margin-top:8px" onclick="S.mode='${up ? "in" : "up"}';viewAuth()">${up ? "Mam już konto" : "Nie mam konta, zakładam"}</button>
+    <div class="err"></div></form>`;
 }
+function authErr(m) { document.querySelector(".err").textContent = m; }
+function doAuth() { S.mode === "up" ? signUp() : signIn(); }
 async function signIn() {
   const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
-  if (error) { state.msg = "Nie udało się zalogować: " + error.message; viewAuth(); }
+  if (error) authErr("Nie udało się zalogować: " + error.message);
 }
 async function signUp() {
-  const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: pass.value });
-  if (error) { state.msg = "Nie udało się założyć konta: " + error.message; return viewAuth(); }
-  state.msg = data.session ? "" : "Konto utworzone. Potwierdź adres e-mail w wiadomości i zaloguj się.";
-  viewAuth();
+  const nick = document.getElementById("nick").value.trim();
+  if (!nick) return authErr("Wpisz nick lub imię.");
+  const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: pass.value, options: { data: { nickname: nick } } });
+  if (error) return authErr("Nie udało się założyć konta: " + error.message);
+  if (!data.session) authErr("Konto utworzone. Potwierdź e-mail i zaloguj się.");
 }
 async function signOut() { await sb.auth.signOut(); }
-
-/* ---------- list ---------- */
-async function loadExercises() {
-  const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
-  if (error) { state.msg = "Nie udało się pobrać ćwiczeń: " + error.message; }
-  state.exercises = data || [];
+async function loadProfile() {
+  const { data } = await sb.from("profiles").select("nickname").eq("id", S.user.id).maybeSingle();
+  let nick = data ? data.nickname : null;
+  if (!nick) {
+    const m = (S.user.user_metadata || {}).nickname;
+    if (m) { const { error } = await sb.from("profiles").insert({ id: S.user.id, nickname: m }); if (!error) nick = m; }
+  }
+  S.nick = nick;
 }
-function viewList() {
-  const q = state.query.toLowerCase();
-  const items = state.exercises.filter(e =>
-    e.name.toLowerCase().includes(q) || (e.muscle_group || "").toLowerCase().includes(q));
-  const total = state.draft.reduce((n, d) => n + d.sets.length, 0);
-  app.innerHTML = `
-    <div class="row between"><h1 style="margin:0">Ćwiczenia</h1><button class="link" onclick="signOut()">Wyloguj</button></div>
-    <div style="height:12px"></div>
-    <input id="q" type="search" placeholder="Szukaj ćwiczenia lub partii" value="${esc(state.query)}" oninput="state.query=this.value;viewList();document.getElementById('q').focus()">
-    <div class="err">${esc(state.msg)}</div>
-    <div class="list">
-      ${items.map(e => `<button class="item" onclick="openExercise('${e.id}')"><span>${esc(e.name)}</span><small>${esc(e.muscle_group || "")}</small></button>`).join("") || '<p class="muted">Brak pasujących ćwiczeń.</p>'}
-    </div>
-    ${total ? `<div class="bar"><button onclick="saveWorkout()">Zapisz trening (${total} ${total === 1 ? "seria" : "serii"})</button></div>` : ""}`;
+function viewNick() {
+  app.innerHTML = `<div style="padding-top:12vh"><h1>Jak mamy do Ciebie mówić?</h1><p class="mu" style="margin-bottom:20px">Tak będziemy się do Ciebie zwracać w aplikacji.</p>
+    <input id="nn" placeholder="Nick lub imię" maxlength="20" autocomplete="nickname"><div class="err" id="err"></div>
+    <button style="width:100%;margin-top:6px" onclick="saveNick()">Zapisz</button></div>`;
+}
+async function saveNick() {
+  const v = document.getElementById("nn").value.trim(), box = document.getElementById("err");
+  if (!v) { box.textContent = "Wpisz nick lub imię."; return; }
+  const { error } = await sb.from("profiles").upsert({ id: S.user.id, nickname: v });
+  if (error) { box.textContent = "Nie udało się zapisać: " + error.message; return; }
+  S.nick = v; render();
+}
+function viewHome() {
+  if (!S.routines) loadRoutines();
+  const n = draftSets();
+  app.innerHTML = `<div class="row between"><span></span><button class="link" onclick="signOut()">Wyloguj</button></div>
+    <h1>Cześć, ${esc(S.nick)}</h1><p class="mu" style="font-size:18px">Co dzisiaj trenujemy?</p>
+    ${n ? `<div class="card"><b>Trening w toku</b><p class="mu" style="margin:2px 0 12px">${n} ${pl(n, ["seria", "serie", "serii"])} zapisanych dzisiaj</p><button style="width:100%" onclick="go('train')">Wróć do treningu</button></div>` : ""}
+    <h2 style="margin-top:22px">Twoje rutyny</h2>
+    ${!S.routines ? '<p class="mu">Wczytuję…</p>' : S.routines.length ? S.routines.map(r => `<button class="ex" onclick="startRoutine('${r.id}')"><span class="n">${esc(r.name)}</span><small>Rozpocznij</small></button>`).join("") : `<p class="mu">Nie masz jeszcze rutyn.</p><button class="ghost" style="margin-top:8px" onclick="go('routines')">Utwórz rutynę</button>`}
+    <button class="ghost" style="width:100%;margin-top:14px" onclick="S.routine=null;S.showAll=false;go('train')">Trening bez planu</button>
+    ${nav()}`;
 }
 
-/* ---------- exercise ---------- */
-async function openExercise(id) {
-  state.current = state.exercises.find(e => e.id === id);
-  state.prev = [];
-  viewExercise();
-  const { data } = await sb.from("sets")
-    .select("set_number,weight_kg,reps,workout_id,workouts!inner(performed_at)")
-    .eq("exercise_id", id).limit(300);
+/* ---------- training ---------- */
+function viewListAll() {
+  const items = S.ex.filter(e => !S.group || e.muscle_group === S.group);
+  app.innerHTML = `<div class="row between"><h1>Trening</h1><button class="link" onclick="signOut()">Wyloguj</button></div>
+    <div class="chips"><button class="chip ${S.group ? "" : "on"}" onclick="setGroup('')">Wszystko</button>${groups().map(g => `<button class="chip ${S.group === g ? "on" : ""}" onclick="setGroup('${esc(g)}')">${esc(g)}</button>`).join("")}</div>
+    <div class="err">${esc(S.msg)}</div>
+    ${items.map(e => `<button class="ex" onclick="openEx('${e.id}')"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="n">${esc(e.name)}</span><small>${esc(e.equipment || "")}</small></button>`).join("")}
+    ${saveBar()}${nav()}`;
+  S.msg = "";
+}
+function setGroup(g) { S.group = g; viewList(); }
+async function openEx(id) {
+  S.cur = S.ex.find(e => e.id === id); S.prev = []; S.prevDate = "";
+  viewEx();
+  const { data } = await sb.from("sets").select("set_number,weight_kg,reps,workout_id,workouts!inner(performed_at)").eq("exercise_id", id).limit(300);
   if (data && data.length) {
     data.sort((a, b) => new Date(b.workouts.performed_at) - new Date(a.workouts.performed_at));
     const last = data[0].workout_id;
-    state.prev = data.filter(s => s.workout_id === last).sort((a, b) => a.set_number - b.set_number);
-    state.prevDate = new Date(data[0].workouts.performed_at).toLocaleDateString("pl-PL");
+    S.prev = data.filter(s => s.workout_id === last).sort((a, b) => a.set_number - b.set_number);
+    S.prevDate = new Date(data[0].workouts.performed_at).toLocaleDateString("pl-PL");
   }
-  viewExercise();
+  if (S.cur && S.cur.id === id) viewEx();
 }
-function entryFor(id) { return state.draft.find(d => d.exercise_id === id); }
-function viewExercise() {
-  const e = state.current, entry = entryFor(e.id);
-  const prev = state.prev.length
-    ? state.prev.map((s, i) => `<div class="set"><span>Seria ${i + 1}</span><span>${fmt(s.weight_kg)} kg × ${s.reps}</span></div>`).join("")
-    : '<p class="muted" style="margin:0">Brak wcześniejszych serii tego ćwiczenia.</p>';
-  const today = entry && entry.sets.length
-    ? entry.sets.map((s, i) => `<div class="set"><span>Seria ${i + 1}</span><span>${fmt(s.weight)} kg × ${s.reps} <button class="link" onclick="removeSet(${i})">usuń</button></span></div>`).join("")
-    : '<p class="muted" style="margin:0">Nie dodano jeszcze serii.</p>';
-  const lastW = entry && entry.sets.length ? entry.sets[entry.sets.length - 1] : null;
-  app.innerHTML = `
-    <button class="link" onclick="state.current=null;viewList()">‹ Wszystkie ćwiczenia</button>
-    <h1 style="margin-top:4px">${esc(e.name)}</h1>
-    <div class="card"><h2>Ostatnio${state.prevDate && state.prev.length ? " (" + state.prevDate + ")" : ""}</h2><div style="margin-top:8px">${prev}</div></div>
-    <div class="card"><h2>Dzisiaj</h2><div style="margin:8px 0 12px">${today}</div>
-      <div class="row">
-        <input id="w" inputmode="decimal" placeholder="kg" value="${lastW ? fmt(lastW.weight) : ""}">
-        <input id="r" inputmode="numeric" placeholder="powt." value="${lastW ? lastW.reps : ""}">
-      </div>
+function viewEx() {
+  const e = S.cur, en = entry(e.id), done = en ? en.sets : [];
+  const seed = done.length ? done[done.length - 1] : null;
+  const hint = S.prev[done.length] || S.prev[S.prev.length - 1];
+  const w = seed ? seed.weight : hint ? Number(hint.weight_kg) : "";
+  const r = seed ? seed.reps : hint ? hint.reps : "";
+  app.innerHTML = `<button class="link" onclick="S.cur=null;render()">‹ Ćwiczenia</button>
+    <div class="row" style="margin-top:4px"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="mu">${esc(e.muscle_group || "")}</span></div>
+    <h1>${esc(e.name)}</h1>
+    <div class="card"><h2>Ostatnio${S.prevDate ? ", " + S.prevDate : ""}</h2>
+      ${S.prev.length ? S.prev.map((s, i) => `<div class="set num"><span class="mu">Seria ${i + 1}</span><b>${fmt(Number(s.weight_kg))} kg × ${s.reps}</b></div>`).join("") : '<p class="mu">Jeszcze tego nie robiłeś. Wpisz pierwszą serię.</p>'}</div>
+    <div class="card"><h2>Dzisiaj</h2>
+      ${done.map((s, i) => `<div class="set num"><span class="mu">Seria ${i + 1}</span><span><b>${fmt(s.weight)} kg × ${s.reps}</b> <button class="link" onclick="rmSet(${i})">usuń</button></span></div>`).join("")}
+      <div class="lab">Ciężar (kg)</div>
+      <div class="row"><div class="step"><button onclick="bump('w',-2.5)">−</button><input id="w" inputmode="decimal" value="${w === "" ? "" : fmt(w)}"><button onclick="bump('w',2.5)">+</button></div></div>
+      <div class="lab">Powtórzenia</div>
+      <div class="row"><div class="step"><button onclick="bump('r',-1)">−</button><input id="r" inputmode="numeric" value="${r}"><button onclick="bump('r',1)">+</button></div></div>
       <div class="err" id="err"></div>
-      <button onclick="addSet()" style="width:100%">Dodaj serię</button>
-    </div>
-    ${state.draft.length ? `<div class="bar"><button onclick="saveWorkout()">Zapisz trening</button></div>` : ""}`;
+      <button onclick="addSet()" style="width:100%;margin-top:6px">Dodaj serię</button></div>
+    ${saveBar()}${nav()}`;
+}
+function bump(id, d) {
+  const el = document.getElementById(id);
+  const v = Math.max(0, (num(el.value) || 0) + d);
+  el.value = fmt(Math.round(v * 100) / 100);
 }
 function addSet() {
-  const weight = num(w.value), reps = parseInt(r.value, 10);
-  if (isNaN(weight) || weight < 0 || !reps || reps < 1) { err.textContent = "Wpisz ciężar i liczbę powtórzeń."; return; }
-  let entry = entryFor(state.current.id);
-  if (!entry) { entry = { exercise_id: state.current.id, name: state.current.name, sets: [] }; state.draft.push(entry); }
-  entry.sets.push({ weight, reps });
-  viewExercise();
+  const weight = num(document.getElementById("w").value), reps = parseInt(document.getElementById("r").value, 10);
+  if (isNaN(weight) || weight < 0 || !reps || reps < 1) { document.getElementById("err").textContent = "Wpisz ciężar i liczbę powtórzeń."; return; }
+  let en = entry(S.cur.id);
+  if (!en) { en = { id: S.cur.id, sets: [] }; S.draft.push(en); }
+  en.sets.push({ weight, reps });
+  viewEx();
 }
-function removeSet(i) {
-  const entry = entryFor(state.current.id);
-  entry.sets.splice(i, 1);
-  if (!entry.sets.length) state.draft = state.draft.filter(d => d !== entry);
-  viewExercise();
+function rmSet(i) {
+  const en = entry(S.cur.id);
+  en.sets.splice(i, 1);
+  if (!en.sets.length) S.draft = S.draft.filter(d => d !== en);
+  viewEx();
 }
-
-/* ---------- save ---------- */
 async function saveWorkout() {
-  const rows = [];
-  const { data: wk, error } = await sb.from("workouts").insert({ user_id: state.user.id }).select().single();
+  const { data: wk, error } = await sb.from("workouts").insert({ user_id: S.user.id }).select().single();
   if (error) { alert("Nie udało się zapisać treningu: " + error.message); return; }
-  state.draft.forEach(d => d.sets.forEach((s, i) =>
-    rows.push({ workout_id: wk.id, exercise_id: d.exercise_id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
+  const rows = [];
+  S.draft.forEach(d => d.sets.forEach((s, i) => rows.push({ workout_id: wk.id, exercise_id: d.id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
   const { error: e2 } = await sb.from("sets").insert(rows);
   if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
-  state.draft = []; state.current = null; state.msg = "Trening zapisany.";
-  viewList();
-  state.msg = "";
+  S.draft = []; S.cur = null; S.hist = null; S.routine = null; S.showAll = false; S.tab = "history"; render();
+}
+
+/* ---------- history ---------- */
+async function loadHist() {
+  const { data, error } = await sb.from("workouts").select("id,performed_at,sets(set_number,weight_kg,reps,exercises(name))").order("performed_at", { ascending: false }).limit(40);
+  S.hist = error ? [] : data;
+  if (error) S.msg = "Nie udało się pobrać historii: " + error.message;
+  if (S.tab === "history") viewHist();
+}
+function viewHist() {
+  if (!S.hist) { app.innerHTML = `<h1>Historia</h1><p class="mu">Wczytuję treningi…</p>${nav()}`; return loadHist(); }
+  app.innerHTML = `<h1>Historia</h1><div class="err">${esc(S.msg)}</div>
+    ${S.hist.length ? S.hist.map(w => {
+      const by = {};
+      w.sets.sort((a, b) => a.set_number - b.set_number).forEach(s => (by[s.exercises.name] = by[s.exercises.name] || []).push(s));
+      const names = Object.keys(by), n = w.sets.length;
+      const d = new Date(w.performed_at);
+      return `<details><summary><b>${d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" })}</b><span class="mu num">${names.length} ${pl(names.length, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}, ${n} ${pl(n, ["seria", "serie", "serii"])}</span></summary>
+        <div class="hx">${names.map(k => `<b>${esc(k)}</b><span class="mu num">${by[k].map(s => fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</span>`).join("")}
+        <div style="margin-top:14px"><button class="ghost" onclick="delWorkout('${w.id}')">Usuń trening</button></div></div></details>`;
+    }).join("") : '<p class="mu">Brak zapisanych treningów. Pierwszy zapiszesz w zakładce Trening.</p>'}
+    ${nav()}`;
+  S.msg = "";
+}
+async function delWorkout(id) {
+  if (!confirm("Usunąć ten trening razem ze wszystkimi seriami?")) return;
+  const { error } = await sb.from("workouts").delete().eq("id", id);
+  if (error) { alert("Nie udało się usunąć: " + error.message); return; }
+  S.hist = null; viewHist();
+}
+
+/* ---------- routines ---------- */
+function viewList() {
+  if (S.routine && !S.showAll) return viewRun();
+  viewListAll();
+  if (S.routine) app.insertAdjacentHTML("afterbegin", `<div style="margin-bottom:10px"><button class="chip on" onclick="S.showAll=false;viewList()">‹ ${esc(S.routine.name)}</button></div>`);
+}
+function viewRun() {
+  const items = S.routine.ids.map(id => S.ex.find(e => e.id === id)).filter(Boolean);
+  app.innerHTML = `<div class="row between"><h1>${esc(S.routine.name)}</h1><button class="link" onclick="endRoutine()">Zakończ rutynę</button></div>
+    ${items.map(e => { const en = entry(e.id), n = en ? en.sets.length : 0; return `<button class="ex" onclick="openEx('${e.id}')"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="n">${esc(e.name)}</span><small>${n ? n + " " + pl(n, ["seria", "serie", "serii"]) : esc(e.equipment || "")}</small></button>`; }).join("")}
+    <button class="ghost" style="width:100%;margin-top:12px" onclick="S.showAll=true;viewList()">Dodaj inne ćwiczenie</button>
+    ${saveBar()}${nav()}`;
+}
+function endRoutine() { S.routine = null; S.showAll = false; viewList(); }
+async function loadRoutines() {
+  const { data, error } = await sb.from("routines").select("id,name,routine_exercises(exercise_id,position)").order("created_at", { ascending: false });
+  S.routines = error ? [] : data;
+  if (error) S.msg = "Nie udało się pobrać rutyn: " + error.message;
+  if (S.tab === "routines" && !S.edit) viewRoutines(); else if (S.tab === "home") viewHome();
+}
+function viewRoutines() {
+  if (!S.routines) { app.innerHTML = `<h1>Rutyny</h1><p class="mu">Wczytuję…</p>${nav()}`; return loadRoutines(); }
+  app.innerHTML = `<div class="row between"><h1>Rutyny</h1><button onclick="newRoutine()">Nowa rutyna</button></div><div class="err">${esc(S.msg)}</div>
+    ${S.routines.length ? S.routines.map(r => { const n = r.routine_exercises.length; return `<div class="card"><b style="font-size:18px">${esc(r.name)}</b><p class="mu" style="margin:2px 0 12px">${n} ${pl(n, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}</p>
+      <div class="row"><button onclick="startRoutine('${r.id}')" style="flex:1">Rozpocznij</button><button class="ghost" onclick="editRoutine('${r.id}')">Edytuj</button><button class="ghost" onclick="delRoutine('${r.id}')">Usuń</button></div></div>`; }).join("") : '<p class="mu" style="margin-top:12px">Nie masz jeszcze rutyn. Utwórz pierwszą, np. Push albo Nogi.</p>'}
+    ${nav()}`;
+  S.msg = "";
+}
+const routineIds = r => r.routine_exercises.slice().sort((a, b) => a.position - b.position).map(x => x.exercise_id);
+function startRoutine(id) { const r = S.routines.find(x => x.id === id); S.routine = { id, name: r.name, ids: routineIds(r) }; S.showAll = false; S.tab = "train"; S.cur = null; render(); }
+function newRoutine() { S.edit = { id: null, name: "", ids: [] }; S.pq = ""; S.eg = ""; viewEditor(); }
+function editRoutine(id) { const r = S.routines.find(x => x.id === id); S.edit = { id, name: r.name, ids: routineIds(r) }; S.pq = ""; S.eg = ""; viewEditor(); }
+async function delRoutine(id) {
+  if (!confirm("Usunąć tę rutynę? Zapisane treningi zostaną.")) return;
+  const { error } = await sb.from("routines").delete().eq("id", id);
+  if (error) { alert("Nie udało się usunąć: " + error.message); return; }
+  S.routines = null; viewRoutines();
+}
+function viewEditor() {
+  const E = S.edit, q = S.pq.toLowerCase();
+  const chosen = E.ids.map(id => S.ex.find(e => e.id === id)).filter(Boolean);
+  const pool = S.ex.filter(e => !E.ids.includes(e.id) && (!S.eg || e.muscle_group === S.eg) && e.name.toLowerCase().includes(q));
+  app.innerHTML = `<button class="link" onclick="S.edit=null;viewRoutines()">‹ Rutyny</button>
+    <h1>${E.id ? "Edytuj rutynę" : "Nowa rutyna"}</h1>
+    <input placeholder="Nazwa, np. Push" value="${esc(E.name)}" oninput="S.edit.name=this.value">
+    <div class="lab">Ćwiczenia w rutynie (${chosen.length})</div>
+    ${chosen.map((e, i) => `<div class="ex"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="n">${esc(e.name)}</span><button class="link" onclick="mv(${i},-1)" aria-label="W górę">↑</button><button class="link" onclick="mv(${i},1)" aria-label="W dół">↓</button><button class="link" onclick="rmEx(${i})">usuń</button></div>`).join("") || '<p class="mu">Dodaj ćwiczenia z listy poniżej.</p>'}
+    <div class="lab">Dodaj z bazy</div>
+    <input type="search" id="pq" placeholder="Szukaj ćwiczenia" value="${esc(S.pq)}" oninput="S.pq=this.value;viewEditor();const f=document.getElementById('pq');f.focus();f.setSelectionRange(f.value.length,f.value.length)">
+    <div class="chips"><button class="chip ${S.eg ? "" : "on"}" onclick="S.eg='';viewEditor()">Wszystko</button>${groups().map(g => `<button class="chip ${S.eg === g ? "on" : ""}" onclick="S.eg='${esc(g)}';viewEditor()">${esc(g)}</button>`).join("")}</div>
+    ${pool.slice(0, 30).map(e => `<button class="ex" onclick="addTo('${e.id}')"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="n">${esc(e.name)}</span><small>dodaj</small></button>`).join("") || '<p class="mu">Brak pasujących ćwiczeń.</p>'}
+    <div class="err" id="err"></div>
+    <div class="save"><button onclick="saveRoutine()">Zapisz rutynę</button></div>${nav()}`;
+}
+function mv(i, d) { const a = S.edit.ids, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; viewEditor(); }
+function rmEx(i) { S.edit.ids.splice(i, 1); viewEditor(); }
+function addTo(id) { S.edit.ids.push(id); viewEditor(); }
+async function saveRoutine() {
+  const E = S.edit, name = E.name.trim(), box = document.getElementById("err");
+  if (!name) { box.textContent = "Wpisz nazwę rutyny."; return; }
+  if (!E.ids.length) { box.textContent = "Dodaj przynajmniej jedno ćwiczenie."; return; }
+  let id = E.id;
+  if (id) {
+    const { error } = await sb.from("routines").update({ name }).eq("id", id);
+    if (error) { box.textContent = "Nie udało się zapisać: " + error.message; return; }
+    await sb.from("routine_exercises").delete().eq("routine_id", id);
+  } else {
+    const { data, error } = await sb.from("routines").insert({ user_id: S.user.id, name }).select().single();
+    if (error) { box.textContent = "Nie udało się zapisać: " + error.message; return; }
+    id = data.id;
+  }
+  const { error: e2 } = await sb.from("routine_exercises").insert(E.ids.map((x, i) => ({ routine_id: id, exercise_id: x, position: i })));
+  if (e2) { box.textContent = "Nie udało się zapisać ćwiczeń: " + e2.message; return; }
+  S.edit = null; S.routines = null; viewRoutines();
 }
 
 /* ---------- start ---------- */
-async function route(session) {
-  state.user = session ? session.user : null;
-  if (!state.user) return viewAuth();
-  await loadExercises();
-  state.current ? viewExercise() : viewList();
+function render() {
+  if (!S.user) return viewAuth();
+  if (!S.nick) return viewNick();
+  if (S.tab === "home") return viewHome();
+  if (S.tab === "history") return viewHist();
+  if (S.tab === "routines") return S.edit ? viewEditor() : viewRoutines();
+  S.cur ? viewEx() : viewList();
 }
-sb.auth.onAuthStateChange((_evt, session) => setTimeout(() => route(session), 0));
+async function route(session) {
+  S.user = session ? session.user : null;
+  if (!S.user) { S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
+  if (S.user && !S.ex.length) {
+    const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
+    if (error) S.msg = "Nie udało się pobrać ćwiczeń: " + error.message;
+    S.ex = data || [];
+  }
+  if (S.user && !S.nick) await loadProfile();
+  render();
+}
+sb.auth.onAuthStateChange((_e, session) => setTimeout(() => route(session), 0));
 sb.auth.getSession().then(({ data }) => route(data.session));
 </script>
 </body>
