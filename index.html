@@ -50,6 +50,15 @@ summary{list-style:none;padding:16px 0;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}
 .hx{padding:0 0 14px}
 .hx b{display:block;margin-top:10px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:center;margin-top:10px}
+.ht p{margin:0 0 4px;font-size:14px;line-height:1.35}
+.fig{position:relative;aspect-ratio:300/230;background:var(--s1);border-radius:16px;overflow:hidden}
+.fig .pa,.fig .pb{position:absolute;inset:0}
+.fig svg{width:100%;height:100%;display:block}
+.pa{animation:fa 2.4s infinite}.pb{animation:fb 2.4s infinite}
+@keyframes fa{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
+@keyframes fb{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pa{animation:none}.pb{display:none}}
 </style>
 </head>
 <body>
@@ -69,6 +78,109 @@ if (typeof supabase === "undefined") {
   throw new Error("Biblioteka Supabase nie została załadowana");
 }
 const sb = supabase.createClient("https://oxupyptzjtxxcrfakgrt.supabase.co", "sb_publishable_Bufvp5WRhAmX8Tvf7hyIMw_pLdDzgBN");
+const FIG = (() => {
+const SK = "#e0b99a", SH = "#5b6b82", PT = "#2f3947", HR = "#3a3f47", RD = "#e5594f", EQ = "#aab1bc", DK = "#2a303a", CB = "#6b7685";
+const L = (a, b, w, c) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const C = (p, r, f) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}"/>`;
+const R = (x, y, w, h, f, rx = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const foot = (a, dx = 10) => `<ellipse cx="${a[0] + dx}" cy="${a[1] + 5}" rx="15" ry="6" fill="${DK}"/>`;
+
+function body(p) {
+  let s = "";
+  if (p.knee2) s += L(p.hip, p.knee2, 22, PT) + L(p.knee2, p.ank2, 18, PT) + foot(p.ank2, p.fx2 ?? 10);
+  s += L(p.hip, p.knee, 22, PT) + L(p.knee, p.ank, 18, PT) + foot(p.ank, p.fx ?? 10);
+  s += L(p.sh, p.hip, 30, SH);
+  (p.hl || []).forEach(h => s += L(h[0], h[1], 8, RD));
+  s += L(p.sh, p.head, 10, SK);
+  s += C(p.head, 15, HR) + C([p.head[0] + (p.face ?? 3), p.head[1] + 2], 13, SK);
+  return s;
+}
+const arm = p => L(p.sh, p.el, 13, SK) + L(p.el, p.hand, 11, SK) + C(p.hand, 6, SK);
+const barEnd = h => C(h, 17, PT) + C(h, 5, EQ);
+const dbEnd = h => C(h, 12, PT) + C(h, 3, EQ);
+const prop = (kind, h) => kind === "db" ? dbEnd(h) : barEnd(h);
+const smithRail = h => L([h[0] + 44, 90], [h[0] + 44, 300], 6, EQ) + L(h, [h[0] + 44, h[1]], 4, EQ);
+
+/* ---------- panels: each returns svg for one pose in a 300x320 box ---------- */
+const flatBench = () => R(62, 236, 190, 14, EQ) + L([84, 250], [84, 300], 8, EQ) + L([230, 250], [230, 300], 8, EQ);
+const FLAT = { head: [88, 214], sh: [118, 222], hip: [196, 222], knee: [240, 196], ank: [250, 284], fx: 12, hl: [[[126, 213], [154, 213]]] };
+
+function flat(top, kind) {
+  const p = { ...FLAT, ...(top ? { el: [118, 184], hand: [118, 148] } : { el: [138, 212], hand: [122, 192] }) };
+  return flatBench() + body(p) + arm(p) + (kind === "smith" ? smithRail(p.hand) + barEnd(p.hand) : prop(kind, p.hand));
+}
+function fly(top) {
+  const p = { ...FLAT, ...(top ? { el: [116, 188], hand: [122, 152] } : { el: [112, 248], hand: [120, 270] }) };
+  return flatBench() + body(p) + arm(p) + dbEnd(p.hand);
+}
+function incline(top, kind) {
+  const p = { head: [108, 160], sh: [126, 182], hip: [160, 222], knee: [210, 212], ank: [214, 284], fx: 12, hl: [[[134, 176], [146, 190]]] };
+  Object.assign(p, top ? { el: [130, 148], hand: [132, 116] } : { el: [152, 188], hand: [134, 158] });
+  const bench = L([154, 244], [112, 180], 16, EQ) + R(140, 236, 66, 12, EQ) + L([172, 248], [172, 300], 8, EQ);
+  return bench + body(p) + arm(p) + prop(kind, p.hand);
+}
+function decline(top, kind) {
+  const p = { head: [87, 244], sh: [112, 236], hip: [188, 210], knee: [232, 200], ank: [246, 252], fx: 12, hl: [[[122, 222], [150, 213]]] };
+  Object.assign(p, top ? { el: [112, 206], hand: [112, 172] } : { el: [140, 226], hand: [124, 205] });
+  const bench = L([78, 262], [204, 221], 14, EQ) + L([204, 228], [204, 300], 8, EQ) + L([78, 270], [78, 300], 8, EQ) + C([246, 236], 7, CB);
+  return bench + body(p) + arm(p) + prop(kind, p.hand);
+}
+function pushup(top) {
+  const p = top
+    ? { head: [83, 230], sh: [108, 238], hip: [186, 262], knee: [224, 274], ank: [262, 286], fx: 12, face: -3, hl: [[[112, 250], [138, 258]]], el: [106, 269], hand: [105, 297] }
+    : { head: [82, 276], sh: [108, 278], hip: [186, 284], knee: [224, 290], ank: [262, 292], fx: 12, face: -3, hl: [[[116, 288], [142, 291]]], el: [138, 268], hand: [105, 297] };
+  return body(p) + arm(p);
+}
+function machinePress(top) {
+  const p = { head: [120, 134], sh: [120, 162], hip: [122, 236], knee: [176, 232], ank: [180, 294], fx: 12, hl: [[[131, 160], [131, 186]]] };
+  Object.assign(p, top ? { el: [170, 166], hand: [196, 160] } : { el: [148, 180], hand: [142, 162] });
+  const m = L([98, 124], [98, 240], 14, EQ) + R(96, 242, 66, 12, EQ) + L([128, 254], [128, 300], 8, EQ) + L([86, 90], [86, 300], 6, EQ) + L([86, 150], p.hand, 5, CB);
+  return m + body(p) + arm(p) + C(p.hand, 7, DK);
+}
+function pecDeck(top) {
+  const p = { head: [120, 134], sh: [120, 162], hip: [122, 236], knee: [176, 232], ank: [180, 294], fx: 12, hl: [[[131, 160], [131, 186]]] };
+  Object.assign(p, top ? { el: [160, 172], hand: [166, 142] } : { el: [112, 174], hand: [126, 144] });
+  const m = L([98, 124], [98, 240], 14, EQ) + R(96, 242, 66, 12, EQ) + L([128, 254], [128, 300], 8, EQ) + L([86, 90], [86, 300], 6, EQ);
+  return m + body(p) + arm(p) + L(p.hand, [p.hand[0], p.hand[1] + 34], 10, CB);
+}
+function cable(top) {
+  const p = { head: [142, 122], sh: [134, 148], hip: [116, 208], knee: [152, 252], ank: [150, 296], fx: 12, knee2: [96, 250], ank2: [80, 296], fx2: 8, hl: [[[144, 152], [140, 176]]] };
+  Object.assign(p, top ? { el: [150, 176], hand: [162, 200] } : { el: [112, 150], hand: [92, 134] });
+  const m = L([60, 90], [60, 300], 6, EQ) + L([60, 90], [84, 90], 6, EQ) + C([84, 96], 6, CB) + L([84, 102], p.hand, 2, "#5a6472");
+  return m + body(p) + arm(p) + C(p.hand, 5, DK);
+}
+
+const MAP = {
+  "Wyciskanie sztangi leżąc": t => flat(t, "bar"),
+  "Wyciskanie hantli leżąc": t => flat(t, "db"),
+  "Wyciskanie na suwnicy Smitha": t => flat(t, "smith"),
+  "Wyciskanie sztangi skos górny": t => incline(t, "bar"),
+  "Wyciskanie hantli skos górny": t => incline(t, "db"),
+  "Wyciskanie sztangi skos dolny": t => decline(t, "bar"),
+  "Rozpiętki z hantlami": fly,
+  "Pompki": pushup,
+  "Wyciskanie na maszynie": machinePress,
+  "Rozpiętki na maszynie": pecDeck,
+  "Krzyżowanie linek wyciągu": cable,
+};
+
+const DESC = {
+  "Wyciskanie sztangi leżąc": ["Klatka piersiowa (część środkowa)", "triceps, przednie części barków", "Łopatki ściągnięte, sztangę opuszczaj do dolnej części klatki."],
+  "Wyciskanie hantli leżąc": ["Klatka piersiowa", "triceps, przednie części barków", "Większy zakres ruchu niż ze sztangą, hantle prowadź równolegle."],
+  "Wyciskanie na suwnicy Smitha": ["Klatka piersiowa", "triceps, przednie części barków", "Prowadnice stabilizują ruch, dobre do ciężkich serii."],
+  "Wyciskanie sztangi skos górny": ["Górna część klatki piersiowej", "przednie części barków, triceps", "Ławka ustawiona na około 30 stopni."],
+  "Wyciskanie hantli skos górny": ["Górna część klatki piersiowej", "przednie części barków, triceps", "Łokcie lekko pod kątem, hantle nie za wysoko."],
+  "Wyciskanie sztangi skos dolny": ["Dolna część klatki piersiowej", "triceps", "Stopy zablokuj pod wałkami, sztangę opuszczaj do dolnej części klatki."],
+  "Rozpiętki z hantlami": ["Klatka piersiowa (rozciągnięcie)", "przednie części barków", "Łokcie lekko zgięte i stałe, ruch jak obejmowanie dużej beczki."],
+  "Pompki": ["Klatka piersiowa", "triceps, barki, mięśnie brzucha", "Ciało w jednej linii od głowy do pięt."],
+  "Wyciskanie na maszynie": ["Klatka piersiowa", "triceps, przednie części barków", "Ustaw siedzisko tak, by uchwyty były na wysokości środka klatki."],
+  "Rozpiętki na maszynie": ["Klatka piersiowa (ściąganie do środka)", "przednie części barków", "Spinaj klatkę na końcu ruchu, nie zginaj nadgarstków."],
+  "Krzyżowanie linek wyciągu": ["Klatka piersiowa (wewnętrzna część)", "przednie części barków", "Lekki skłon tułowia, dłonie schodzą się przed klatką."]
+};
+const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
+const panel = (n, top) => `<svg viewBox="0 80 300 230" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
+return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
+})();
 const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -171,6 +283,11 @@ async function openEx(id) {
   }
   if (S.cur && S.cur.id === id) viewEx();
 }
+function hero(e) {
+  const d = FIG.desc(e.name);
+  const txt = d ? `<p><b>${esc(d[0])}</b></p><p class="mu">Dodatkowo: ${esc(d[1])}</p><p class="mu" style="margin-top:8px">${esc(d[2])}</p>` : `<p><b>${esc(e.muscle_group || "")}</b></p><p class="mu">${esc(e.equipment || "")}</p>`;
+  return FIG.has(e.name) ? `<div class="hero">${FIG.html(e.name)}<div class="ht">${txt}</div></div>` : `<div class="card ht">${txt}</div>`;
+}
 function viewEx() {
   const e = S.cur, en = entry(e.id), done = en ? en.sets : [];
   const seed = done.length ? done[done.length - 1] : null;
@@ -180,6 +297,7 @@ function viewEx() {
   app.innerHTML = `<button class="link" onclick="S.cur=null;render()">‹ Ćwiczenia</button>
     <div class="row" style="margin-top:4px"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="mu">${esc(e.muscle_group || "")}</span></div>
     <h1>${esc(e.name)}</h1>
+    ${hero(e)}
     <div class="card"><h2>Ostatnio${S.prevDate ? ", " + S.prevDate : ""}</h2>
       ${S.prev.length ? S.prev.map((s, i) => `<div class="set num"><span class="mu">Seria ${i + 1}</span><b>${fmt(Number(s.weight_kg))} kg × ${s.reps}</b></div>`).join("") : '<p class="mu">Jeszcze tego nie robiłeś. Wpisz pierwszą serię.</p>'}</div>
     <div class="card"><h2>Dzisiaj</h2>
