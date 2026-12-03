@@ -59,6 +59,16 @@ summary::-webkit-details-marker{display:none}
 @keyframes fa{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
 @keyframes fb{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.pa{animation:none}.pb{display:none}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.dn{text-align:center;color:var(--mu);font-size:12px;font-weight:600}
+.day{aspect-ratio:1;padding:0;border-radius:12px;background:var(--s1);color:var(--tx);font-weight:550}
+.day.has{background:var(--ac);color:#fff}
+.day.sel{outline:2px solid var(--tx);outline-offset:1px}
+.day.today:not(.has){box-shadow:inset 0 0 0 1.5px var(--ac)}
+.day.empty{background:none;pointer-events:none}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stat{flex:1;background:var(--s1);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:19px}.stat span{color:var(--mu);font-size:12px}
 </style>
 </head>
 <body>
@@ -418,7 +428,7 @@ Object.assign(MORE, {
   "Wiosłowanie hantlą": dbRow, "Szrugsy ze sztangą": shrug, "Hiperekstensja": hyper,
   "Wypychanie na suwnicy": legPress, "Wykroki z hantlami": lunge, "Wykroki chodzone": lunge,
   "Rumuński martwy ciąg": t => hinge(t, "rdl"), "Good morning": t => hinge(t, "gm"),
-  "Uginanie nóg leżąc": legCurlLying, "Przysiad bułgarski": bulgarian, "Hack przysiad": hack, "Wejścia na podwyższenie": stepup,
+  "Uginanie nóg leżąc": legCurlLying, "Przysiad bułgarski": bulgarian, "Hack przysiad": hack, "Wejścia na podwyższenie": stepup, "Step-upy (wejścia na podwyższenie)": stepup,
   "Przywodzenie ud na maszynie": t => seatedF(t, true), "Odwodzenie ud na maszynie": t => seatedF(t, false),
   "Wspięcia na palce": t => calf(t, false), "Wspięcia na palce siedząc": t => calf(t, true),
   "Glute bridge": gluteBridge, "Wyprost nogi w tył na wyciągu": cableKick,
@@ -532,11 +542,12 @@ const DESC = {
   "Uginanie nadgarstków": ["Zginacze przedramienia", "—", "Przedramię oparte na udzie, ruch tylko w nadgarstku."],
   "Prostowanie nadgarstków": ["Prostowniki przedramienia", "—", "Chwyt nachwytem, lżejszy ciężar niż przy uginaniu."]
 };
+DESC["Step-upy (wejścia na podwyższenie)"] = DESC["Wejścia na podwyższenie"];
 const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
-const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => String(n).replace(".", ",");
@@ -549,7 +560,7 @@ const draftSets = () => S.draft.reduce((n, d) => n + d.sets.length, 0);
 const entry = id => S.draft.find(d => d.id === id);
 
 function nav() {
-  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Start</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button></nav>`;
+  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button></nav>`;
 }
 function go(t) { S.tab = t; S.cur = null; S.edit = null; render(); }
 function saveBar() {
@@ -603,15 +614,62 @@ async function saveNick() {
   if (error) { box.textContent = "Nie udało się zapisać: " + error.message; return; }
   S.nick = v; render();
 }
+const dkey = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const tonnage = ws => ws.reduce((n, w) => n + w.sets.reduce((a, s) => a + Number(s.weight_kg) * s.reps, 0), 0);
+const kgfmt = n => Math.round(n).toLocaleString("pl-PL") + " kg";
+async function loadCal() {
+  const c = S.cal, from = new Date(c.y, c.m, 1), to = new Date(c.y, c.m + 1, 1);
+  const { data } = await sb.from("workouts").select("id,performed_at,sets(set_number,weight_kg,reps,exercises(name))").gte("performed_at", from.toISOString()).lt("performed_at", to.toISOString()).order("performed_at");
+  c.data = data || [];
+  if (S.tab === "home") viewHome();
+}
+async function loadStats() {
+  const n = new Date(), wk = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
+  const from = new Date(Math.min(wk, new Date(n.getFullYear(), n.getMonth(), 1)));
+  const { data } = await sb.from("workouts").select("performed_at,sets(weight_kg,reps)").gte("performed_at", from.toISOString());
+  const rows = data || [], t = dkey(n);
+  S.stats = {
+    day: tonnage(rows.filter(w => dkey(new Date(w.performed_at)) === t)),
+    week: tonnage(rows.filter(w => new Date(w.performed_at) >= wk)),
+    month: tonnage(rows.filter(w => new Date(w.performed_at).getMonth() === n.getMonth()))
+  };
+  if (S.tab === "home") viewHome();
+}
+function calMove(d) { const c = S.cal, x = new Date(c.y, c.m + d, 1); c.y = x.getFullYear(); c.m = x.getMonth(); c.data = null; c.sel = null; viewHome(); }
+function calSel(k) { S.cal.sel = S.cal.sel === k ? null : k; viewHome(); }
 function viewHome() {
+  const c = S.cal, now = new Date(), tk = dkey(now);
+  if (!c.data) loadCal();
+  if (!S.stats) loadStats();
   if (!S.routines) loadRoutines();
-  const n = draftSets();
+  const byDay = {};
+  (c.data || []).forEach(w => (byDay[dkey(new Date(w.performed_at))] = byDay[dkey(new Date(w.performed_at))] || []).push(w));
+  const first = (new Date(c.y, c.m, 1).getDay() + 6) % 7, days = new Date(c.y, c.m + 1, 0).getDate();
+  let cells = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"].map(d => `<div class="dn">${d}</div>`).join("") + '<div class="day empty"></div>'.repeat(first);
+  for (let d = 1; d <= days; d++) {
+    const k = c.y + "-" + (c.m + 1) + "-" + d;
+    cells += `<button class="day ${byDay[k] ? "has" : ""} ${c.sel === k ? "sel" : ""} ${k === tk ? "today" : ""}" onclick="calSel('${k}')" aria-label="${d}">${d}</button>`;
+  }
+  const sel = c.sel && byDay[c.sel] ? byDay[c.sel] : null;
+  let detail = "";
+  if (c.sel) {
+    detail = sel ? sel.map(w => {
+      const by = {};
+      w.sets.slice().sort((a, b) => a.set_number - b.set_number).forEach(s => (by[s.exercises.name] = by[s.exercises.name] || []).push(s));
+      return `<div class="card">${Object.keys(by).map(k => `<b>${esc(k)}</b><p class="mu num" style="margin:0 0 8px">${by[k].map(s => fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</p>`).join("")}<span class="mu">Razem: ${kgfmt(tonnage([w]))}</span></div>`;
+    }).join("") : '<p class="mu" style="margin-top:12px">Tego dnia nie było treningu.</p>';
+  }
+  const st = S.stats;
+  const mon = new Date(c.y, c.m, 1).toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
   app.innerHTML = `<div class="row between"><span></span><button class="link" onclick="signOut()">Wyloguj</button></div>
     <h1>Cześć, ${esc(S.nick)}</h1><p class="mu" style="font-size:18px">Co dzisiaj trenujemy?</p>
-    ${n ? `<div class="card"><b>Trening w toku</b><p class="mu" style="margin:2px 0 12px">${n} ${pl(n, ["seria", "serie", "serii"])} zapisanych dzisiaj</p><button style="width:100%" onclick="go('train')">Wróć do treningu</button></div>` : ""}
-    <h2 style="margin-top:22px">Twoje rutyny</h2>
-    ${!S.routines ? '<p class="mu">Wczytuję…</p>' : S.routines.length ? S.routines.map(r => `<button class="ex" onclick="startRoutine('${r.id}')"><span class="n">${esc(r.name)}</span><small>Rozpocznij</small></button>`).join("") : `<p class="mu">Nie masz jeszcze rutyn.</p><button class="ghost" style="margin-top:8px" onclick="go('routines')">Utwórz rutynę</button>`}
-    <button class="ghost" style="width:100%;margin-top:14px" onclick="S.routine=null;S.showAll=false;go('train')">Trening bez planu</button>
+    <div class="stats"><div class="stat"><b>${st ? kgfmt(st.day) : "…"}</b><span>dzisiaj</span></div><div class="stat"><b>${st ? kgfmt(st.week) : "…"}</b><span>ten tydzień</span></div><div class="stat"><b>${st ? kgfmt(st.month) : "…"}</b><span>ten miesiąc</span></div></div>
+    <div class="row between" style="margin-top:22px"><button class="ghost" onclick="calMove(-1)" aria-label="Poprzedni miesiąc">‹</button><b style="text-transform:capitalize">${mon}</b><button class="ghost" onclick="calMove(1)" aria-label="Następny miesiąc">›</button></div>
+    <div class="cal">${cells}</div>${detail}
+    <h2 style="margin-top:24px">Zacznij trening</h2>
+    ${!S.routines ? '<p class="mu">Wczytuję…</p>' : S.routines.map(r => `<button class="ex" onclick="startRoutine('${r.id}')"><span class="n">${esc(r.name)}</span><small>Rozpocznij</small></button>`).join("")}
+    <button class="ghost" style="width:100%;margin-top:10px" onclick="S.routine=null;S.showAll=false;go('train')">Trening bez planu</button>
+    ${draftSets() ? `<button style="width:100%;margin-top:10px" onclick="go('train')">Wróć do treningu w toku</button>` : ""}
     ${nav()}`;
 }
 
@@ -691,7 +749,7 @@ async function saveWorkout() {
   S.draft.forEach(d => d.sets.forEach((s, i) => rows.push({ workout_id: wk.id, exercise_id: d.id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
   const { error: e2 } = await sb.from("sets").insert(rows);
   if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
-  S.draft = []; S.cur = null; S.hist = null; S.routine = null; S.showAll = false; S.tab = "history"; render();
+  S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; render();
 }
 
 /* ---------- history ---------- */
@@ -810,7 +868,7 @@ function render() {
 }
 async function route(session) {
   S.user = session ? session.user : null;
-  if (!S.user) { S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
+  if (!S.user) { S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
   if (S.user && !S.ex.length) {
     const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
     if (error) S.msg = "Nie udało się pobrać ćwiczeń: " + error.message;
