@@ -734,12 +734,14 @@ function addSet() {
   let en = entry(S.cur.id);
   if (!en) { en = { id: S.cur.id, sets: [] }; S.draft.push(en); }
   en.sets.push({ weight, reps });
+  persist();
   viewEx();
 }
 function rmSet(i) {
   const en = entry(S.cur.id);
   en.sets.splice(i, 1);
   if (!en.sets.length) S.draft = S.draft.filter(d => d !== en);
+  persist();
   viewEx();
 }
 async function saveWorkout() {
@@ -749,7 +751,7 @@ async function saveWorkout() {
   S.draft.forEach(d => d.sets.forEach((s, i) => rows.push({ workout_id: wk.id, exercise_id: d.id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
   const { error: e2 } = await sb.from("sets").insert(rows);
   if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
-  S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; render();
+  S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; persist(); render();
 }
 
 /* ---------- history ---------- */
@@ -794,7 +796,7 @@ function viewRun() {
     <button class="ghost" style="width:100%;margin-top:12px" onclick="S.showAll=true;viewList()">Dodaj inne ćwiczenie</button>
     ${saveBar()}${nav()}`;
 }
-function endRoutine() { S.routine = null; S.showAll = false; viewList(); }
+function endRoutine() { S.routine = null; S.showAll = false; persist(); viewList(); }
 async function loadRoutines() {
   const { data, error } = await sb.from("routines").select("id,name,routine_exercises(exercise_id,position)").order("created_at", { ascending: false });
   S.routines = error ? [] : data;
@@ -810,7 +812,7 @@ function viewRoutines() {
   S.msg = "";
 }
 const routineIds = r => r.routine_exercises.slice().sort((a, b) => a.position - b.position).map(x => x.exercise_id);
-function startRoutine(id) { const r = S.routines.find(x => x.id === id); S.routine = { id, name: r.name, ids: routineIds(r) }; S.showAll = false; S.tab = "train"; S.cur = null; render(); }
+function startRoutine(id) { const r = S.routines.find(x => x.id === id); S.routine = { id, name: r.name, ids: routineIds(r) }; S.showAll = false; S.tab = "train"; S.cur = null; persist(); render(); }
 function newRoutine() { S.edit = { id: null, name: "", ids: [] }; S.pq = ""; S.eg = ""; viewEditor(); }
 function editRoutine(id) { const r = S.routines.find(x => x.id === id); S.edit = { id, name: r.name, ids: routineIds(r) }; S.pq = ""; S.eg = ""; viewEditor(); }
 async function delRoutine(id) {
@@ -857,6 +859,27 @@ async function saveRoutine() {
   S.edit = null; S.routines = null; viewRoutines();
 }
 
+/* ---------- draft kept on the phone ---------- */
+function persist() {
+  try {
+    if (!S.user) return;
+    const k = "dziennik:" + S.user.id;
+    if (!S.draft.length && !S.routine) localStorage.removeItem(k);
+    else localStorage.setItem(k, JSON.stringify({ d: S.draft, r: S.routine, t: Date.now() }));
+  } catch (e) {}
+}
+function restoreDraft() {
+  try {
+    const k = "dziennik:" + S.user.id, raw = localStorage.getItem(k);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o || Date.now() - o.t > 18 * 3600 * 1000) { localStorage.removeItem(k); return; }
+    S.draft = (o.d || []).filter(d => S.ex.some(e => e.id === d.id));
+    S.routine = o.r || null;
+    if (S.draft.length || S.routine) { S.tab = "train"; S.cur = null; S.showAll = false; }
+  } catch (e) {}
+}
+
 /* ---------- start ---------- */
 function render() {
   if (!S.user) return viewAuth();
@@ -868,13 +891,14 @@ function render() {
 }
 async function route(session) {
   S.user = session ? session.user : null;
-  if (!S.user) { S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
+  if (!S.user) { S.restored = false; S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
   if (S.user && !S.ex.length) {
     const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
     if (error) S.msg = "Nie udało się pobrać ćwiczeń: " + error.message;
     S.ex = data || [];
   }
   if (S.user && !S.nick) await loadProfile();
+  if (S.user && !S.restored) { S.restored = true; restoreDraft(); }
   render();
 }
 sb.auth.onAuthStateChange((_e, session) => setTimeout(() => route(session), 0));
