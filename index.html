@@ -127,7 +127,8 @@ function incline(top, kind) {
   const p = { head: [108, 160], sh: [126, 182], hip: [160, 222], knee: [210, 212], ank: [214, 284], fx: 12, hl: [[[134, 176], [146, 190]]] };
   Object.assign(p, top ? { el: [130, 148], hand: [132, 116] } : { el: [152, 188], hand: [134, 158] });
   const bench = L([154, 244], [112, 180], 16, EQ) + R(140, 236, 66, 12, EQ) + L([172, 248], [172, 300], 8, EQ);
-  return bench + body(p) + arm(p) + prop(kind, p.hand);
+  const rail = kind === "smith" ? L([184, 90], [184, 300], 6, EQ) + L(p.hand, [184, p.hand[1]], 4, EQ) : "";
+  return rail + bench + body(p) + arm(p) + prop(kind === "smith" ? "bar" : kind, p.hand);
 }
 function decline(top, kind) {
   const p = { head: [87, 244], sh: [112, 236], hip: [188, 210], knee: [232, 200], ank: [246, 252], fx: 12, hl: [[[122, 222], [150, 213]]] };
@@ -447,7 +448,7 @@ const MAP = {
   "Wyciskanie sztangi leżąc": t => flat(t, "bar"),
   "Wyciskanie hantli leżąc": t => flat(t, "db"),
   "Wyciskanie na suwnicy Smitha": t => flat(t, "smith"),
-  "Wyciskanie sztangi skos górny": t => incline(t, "bar"),
+  "Wyciskanie sztangi skos górny": t => incline(t, "bar"), "Wyciskanie skos górny na suwnicy Smitha": t => incline(t, "smith"),
   "Wyciskanie hantli skos górny": t => incline(t, "db"),
   "Wyciskanie sztangi skos dolny": t => decline(t, "bar"),
   "Rozpiętki z hantlami": fly,
@@ -542,6 +543,7 @@ const DESC = {
   "Uginanie nadgarstków": ["Zginacze przedramienia", "—", "Przedramię oparte na udzie, ruch tylko w nadgarstku."],
   "Prostowanie nadgarstków": ["Prostowniki przedramienia", "—", "Chwyt nachwytem, lżejszy ciężar niż przy uginaniu."]
 };
+DESC["Wyciskanie skos górny na suwnicy Smitha"] = ["Górna część klatki piersiowej", "przednie części barków, triceps", "Prowadnice stabilizują ruch, ławka na około 30 stopni."];
 DESC["Step-upy (wejścia na podwyższenie)"] = DESC["Wejścia na podwyższenie"];
 const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
