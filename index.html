@@ -69,6 +69,8 @@ summary::-webkit-details-marker{display:none}
 .stats{display:flex;gap:8px;margin-top:14px}
 .stat{flex:1;background:var(--s1);border-radius:14px;padding:12px}
 .stat b{display:block;font-size:19px}.stat span{color:var(--mu);font-size:12px}
+nav button{font-size:13.5px}
+select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font-size:16px}
 </style>
 </head>
 <body>
@@ -213,9 +215,9 @@ function seatedRow(t) {
   const m = R(80, 228, 70, 12, EQ) + L([120, 240], [120, 300], 8, EQ) + L([220, 236], [220, 296], 10, EQ) + L(p.hand, [256, p.hand[1] + 10], 2, "#5a6472") + C([256, p.hand[1] + 10], 6, CB);
   return W(m + body(p) + HL(p.sh, p.hip, 8, 0.15) + arm(p) + C(p.hand, 5, DK));
 }
-function bentRow(t) {
+function bentRow(t, tbar) {
   const p = { head: [216, 142], sh: [192, 154], hip: [116, 196], knee: [172, 242], ank: [150, 292], fx: 12, ...(t ? { el: [158, 176], hand: [184, 204] } : { el: [194, 198], hand: [194, 240] }) };
-  return W(body(p) + HL(p.sh, p.hip, 8, 0.2) + arm(p) + C(p.hand, 16, PT) + C(p.hand, 5, EQ));
+  return W((tbar ? L([66, 294], p.hand, 6, EQ) + R(52, 290, 28, 8, DK) : "") + body(p) + HL(p.sh, p.hip, 8, 0.2) + arm(p) + C(p.hand, 16, PT) + C(p.hand, 5, EQ));
 }
 function plank(t) {
   const p = { head: [82, 240], sh: [112, 250], hip: [186, 266], knee: [224, 277], ank: [262, 288], fx: 12, face: -3, el: [112, 286], hand: [152, 289] };
@@ -250,7 +252,7 @@ const MORE = {
   "Podciąganie nachwytem": pullup, "Podciąganie podchwytem": pullup,
   "Ściąganie drążka wyciągu górnego": pulldown, "Ściąganie drążka wąskim chwytem": pulldown,
   "Wiosłowanie na wyciągu siedząc": seatedRow, "Wiosłowanie na maszynie": seatedRow,
-  "Wiosłowanie sztangą": bentRow, "Wiosłowanie sztangą podchwytem": bentRow,
+  "Wiosłowanie sztangą": bentRow, "Wiosłowanie sztangą podchwytem": bentRow, "Wiosłowanie T-barem": t => bentRow(t, true),
   "Deska": plank, "Dipy na poręczach": dips, "Hip thrust": hipThrust,
   "Prostowanie nóg siedząc": t => legSeat(t, false), "Uginanie nóg siedząc": t => legSeat(t, true),
 };
@@ -544,12 +546,13 @@ const DESC = {
   "Prostowanie nadgarstków": ["Prostowniki przedramienia", "—", "Chwyt nachwytem, lżejszy ciężar niż przy uginaniu."]
 };
 DESC["Wyciskanie skos górny na suwnicy Smitha"] = ["Górna część klatki piersiowej", "przednie części barków, triceps", "Prowadnice stabilizują ruch, ławka na około 30 stopni."];
+DESC["Wiosłowanie T-barem"] = ["Środek pleców i najszerszy grzbietu", "biceps, tylne części barków, prostowniki grzbietu", "Tułów pochylony, ciągnij uchwyt do dolnej części klatki."];
 DESC["Step-upy (wejścia na podwyższenie)"] = DESC["Wejścia na podwyższenie"];
 const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
-const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => String(n).replace(".", ",");
@@ -562,7 +565,7 @@ const draftSets = () => S.draft.reduce((n, d) => n + d.sets.length, 0);
 const entry = id => S.draft.find(d => d.id === id);
 
 function nav() {
-  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button></nav>`;
+  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button><button class="${S.tab === "rank" ? "on" : ""}" onclick="go('rank')">Ranking</button></nav>`;
 }
 function go(t) { S.tab = t; S.cur = null; S.edit = null; render(); }
 function saveBar() {
@@ -861,6 +864,75 @@ async function saveRoutine() {
   S.edit = null; S.routines = null; viewRoutines();
 }
 
+/* ---------- ranking ---------- */
+async function loadGroups() {
+  const r = S.rk;
+  const { data, error } = await sb.from("group_members").select("group_id,groups(id,name,code)").eq("user_id", S.user.id);
+  r.groups = error ? [] : data.map(x => x.groups).filter(Boolean);
+  if (error) r.err = "Nie udało się pobrać grup: " + error.message;
+  if (!r.gid || !r.groups.some(g => g.id === r.gid)) r.gid = r.groups[0] ? r.groups[0].id : null;
+  if (S.tab === "rank") viewRank();
+}
+async function loadRank() {
+  const r = S.rk;
+  if (!r.ex) { const e = S.ex.find(x => x.name === "Wyciskanie sztangi leżąc") || S.ex[0]; r.ex = e && e.id; }
+  const rec = r.mode === "rec";
+  const { data, error } = await sb.rpc(rec ? "group_records" : "group_progress", rec ? { gid: r.gid, ex: r.ex } : { gid: r.gid, ex: r.ex, days: 30 });
+  r.rows = error ? [] : data;
+  r.err = error ? "Nie udało się pobrać rankingu: " + error.message : "";
+  if (S.tab === "rank") viewRank();
+}
+async function createGroup() {
+  const n = document.getElementById("gn").value.trim();
+  if (!n) { S.rk.err = "Wpisz nazwę grupy."; return viewRank(); }
+  const { data, error } = await sb.rpc("create_group", { gname: n });
+  if (error) { S.rk.err = "Nie udało się utworzyć grupy: " + error.message; return viewRank(); }
+  S.rk.err = ""; S.rk.gid = data && data.id; S.rk.groups = null; S.rk.rows = null; viewRank();
+}
+async function joinGroup() {
+  const c = document.getElementById("gc").value.trim();
+  if (!c) { S.rk.err = "Wpisz kod zaproszenia."; return viewRank(); }
+  const { data, error } = await sb.rpc("join_group", { invite: c });
+  if (error) { S.rk.err = "Nie udało się dołączyć: " + error.message; return viewRank(); }
+  S.rk.err = ""; S.rk.gid = data; S.rk.groups = null; S.rk.rows = null; viewRank();
+}
+async function leaveGroup() {
+  if (!confirm("Opuścić tę grupę? Znajomi przestaną widzieć Twoje wyniki.")) return;
+  const { error } = await sb.from("group_members").delete().eq("group_id", S.rk.gid).eq("user_id", S.user.id);
+  if (error) { alert("Nie udało się opuścić grupy: " + error.message); return; }
+  S.rk.gid = null; S.rk.groups = null; S.rk.rows = null; viewRank();
+}
+function viewRank() {
+  const r = S.rk;
+  if (!r.groups) { app.innerHTML = `<h1>Ranking</h1><p class="mu">Wczytuję…</p>${nav()}`; return loadGroups(); }
+  if (!r.groups.length) {
+    app.innerHTML = `<h1>Ranking</h1><p class="mu">Porównuj wyniki ze znajomymi. Widzicie tylko swoje rekordy i postęp, treningi zostają prywatne.</p>
+      <div class="card"><h2>Utwórz grupę</h2><input id="gn" placeholder="Nazwa grupy"><button style="width:100%;margin-top:10px" onclick="createGroup()">Utwórz</button></div>
+      <div class="card"><h2>Dołącz kodem</h2><input id="gc" placeholder="Kod zaproszenia" autocapitalize="characters"><button class="ghost" style="width:100%;margin-top:10px" onclick="joinGroup()">Dołącz</button></div>
+      <div class="err">${esc(r.err)}</div>${nav()}`;
+    return;
+  }
+  if (!r.rows) loadRank();
+  const g = r.groups.find(x => x.id === r.gid), rec = r.mode === "rec";
+  const rows = (r.rows || []).slice().sort(rec ? (a, b) => b.e1rm - a.e1rm : (a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
+  const opts = S.ex.slice().sort((a, b) => a.name.localeCompare(b.name, "pl")).map(e => `<option value="${e.id}" ${e.id === r.ex ? "selected" : ""}>${esc(e.name)}</option>`).join("");
+  const line = (x, i) => {
+    const me = x.is_me ? " (Ty)" : "";
+    const right = rec ? `<b>${fmt(Number(x.best_kg))} kg × ${x.best_reps}</b> <span class="mu">maks ${fmt(Number(x.e1rm))}</span>`
+      : x.pct == null ? '<span class="mu">za mało danych</span>' : `<b>${x.pct > 0 ? "+" : ""}${fmt(Number(x.pct))}%</b> <span class="mu">${fmt(Number(x.before_e1rm))} → ${fmt(Number(x.now_e1rm))} kg</span>`;
+    return `<div class="set num"><span><b>${i + 1}.</b> ${esc(x.nickname)}${me}</span><span>${right}</span></div>`;
+  };
+  app.innerHTML = `<h1>Ranking</h1>
+    ${r.groups.length > 1 ? `<div class="chips">${r.groups.map(x => `<button class="chip ${x.id === r.gid ? "on" : ""}" onclick="S.rk.gid='${x.id}';S.rk.rows=null;viewRank()">${esc(x.name)}</button>`).join("")}</div>` : ""}
+    <p class="mu">Grupa: <b>${esc(g.name)}</b>. Kod zaproszenia: <b>${esc(g.code)}</b></p>
+    <div class="chips"><button class="chip ${rec ? "on" : ""}" onclick="S.rk.mode='rec';S.rk.rows=null;viewRank()">Rekordy</button><button class="chip ${rec ? "" : "on"}" onclick="S.rk.mode='prog';S.rk.rows=null;viewRank()">Postęp</button></div>
+    <select aria-label="Ćwiczenie" onchange="S.rk.ex=this.value;S.rk.rows=null;viewRank()">${opts}</select>
+    <p class="mu" style="margin:10px 0 0;font-size:13px">${rec ? "Najlepsza seria i szacowany maks na jedno powtórzenie." : "Zmiana szacowanego maksa: ostatnie 30 dni na tle wcześniejszych wyników."}</p>
+    <div class="card">${!r.rows ? '<p class="mu">Wczytuję…</p>' : rows.length ? rows.map(line).join("") : '<p class="mu">Nikt jeszcze nie zapisał tego ćwiczenia.</p>'}</div>
+    <div class="err">${esc(r.err)}</div>
+    <button class="link" onclick="leaveGroup()">Opuść grupę</button>${nav()}`;
+}
+
 /* ---------- draft kept on the phone ---------- */
 function persist() {
   try {
@@ -888,12 +960,13 @@ function render() {
   if (!S.nick) return viewNick();
   if (S.tab === "home") return viewHome();
   if (S.tab === "history") return viewHist();
+  if (S.tab === "rank") return viewRank();
   if (S.tab === "routines") return S.edit ? viewEditor() : viewRoutines();
   S.cur ? viewEx() : viewList();
 }
 async function route(session) {
   S.user = session ? session.user : null;
-  if (!S.user) { S.restored = false; S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
+  if (!S.user) { S.rk.groups = null; S.rk.rows = null; S.restored = false; S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
   if (S.user && !S.ex.length) {
     const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
     if (error) S.msg = "Nie udało się pobrać ćwiczeń: " + error.message;
