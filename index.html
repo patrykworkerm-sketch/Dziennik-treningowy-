@@ -671,7 +671,7 @@ function viewHome() {
     detail = sel ? sel.map(w => {
       const by = {};
       w.sets.slice().sort((a, b) => a.set_number - b.set_number).forEach(s => (by[s.exercises.name] = by[s.exercises.name] || []).push(s));
-      return `<div class="card">${Object.keys(by).map(k => `<b>${esc(k)}</b><p class="mu num" style="margin:0 0 8px">${by[k].map(s => fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</p>`).join("")}<span class="mu">Razem: ${kgfmt(tonnage([w]))}</span></div>`;
+      return `<div class="card">${Object.keys(by).map(k => `<b>${esc(k)}</b><p class="mu num" style="margin:0 0 8px">${by[k].map(s => T(k) ? dur(s.reps) : fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</p>`).join("")}<span class="mu">Razem: ${kgfmt(tonnage([w]))}</span></div>`;
     }).join("") : '<p class="mu" style="margin-top:12px">Tego dnia nie było treningu.</p>';
   }
   const st = S.stats;
@@ -717,25 +717,25 @@ function hero(e) {
   return FIG.has(e.name) ? `<div class="hero">${FIG.html(e.name)}<div class="ht">${txt}</div></div>` : `<div class="card ht">${txt}</div>`;
 }
 function viewEx() {
-  const e = S.cur, en = entry(e.id), done = en ? en.sets : [];
+  const e = S.cur, en = entry(e.id), done = en ? en.sets : [], tm = !!e.timed;
   const seed = done.length ? done[done.length - 1] : null;
   const hint = S.prev[done.length] || S.prev[S.prev.length - 1];
   const w = seed ? seed.weight : hint ? Number(hint.weight_kg) : "";
   const r = seed ? seed.reps : hint ? hint.reps : "";
+  const txt = (wt, rp) => tm ? dur(rp) : `${fmt(Number(wt))} kg × ${rp}`;
+  const prev = S.prev.length ? S.prev.map((s, i) => `<div class="set num"><span class="mu">${tm ? "Podejście" : "Seria"} ${i + 1}</span><b>${txt(s.weight_kg, s.reps)}</b></div>`).join("") : '<p class="mu">Jeszcze tego nie robiłeś. Wpisz pierwszy wynik.</p>';
+  const today = done.map((s, i) => `<div class="set num"><span class="mu">${tm ? "Podejście" : "Seria"} ${i + 1}</span><span><b>${txt(s.weight, s.reps)}</b> <button class="link" onclick="rmSet(${i})">usuń</button></span></div>`).join("");
+  const sec = Number(r) || 0, stp = (id, d, v) => `<div class="row"><div class="step"><button onclick="bump('${id}',-${d})">−</button><input id="${id}" inputmode="${id === "w" ? "decimal" : "numeric"}" value="${v}"><button onclick="bump('${id}',${d})">+</button></div></div>`;
+  const inputs = tm ? `<div class="lab">Minuty</div>${stp("mm", 1, Math.floor(sec / 60))}<div class="lab">Sekundy</div>${stp("ss", 5, sec % 60)}`
+    : `<div class="lab">Ciężar (kg)</div>${stp("w", 2.5, w === "" ? "" : fmt(w))}<div class="lab">Powtórzenia</div>${stp("r", 1, r)}`;
   app.innerHTML = `<button class="link" onclick="S.cur=null;render()">‹ Ćwiczenia</button>
     <div class="row" style="margin-top:4px"><i class="dot" style="background:${color(e.muscle_group)}"></i><span class="mu">${esc(e.muscle_group || "")}</span></div>
     <h1>${esc(e.name)}</h1>
     ${hero(e)}
-    <div class="card"><h2>Ostatnio${S.prevDate ? ", " + S.prevDate : ""}</h2>
-      ${S.prev.length ? S.prev.map((s, i) => `<div class="set num"><span class="mu">Seria ${i + 1}</span><b>${fmt(Number(s.weight_kg))} kg × ${s.reps}</b></div>`).join("") : '<p class="mu">Jeszcze tego nie robiłeś. Wpisz pierwszą serię.</p>'}</div>
-    <div class="card"><h2>Dzisiaj</h2>
-      ${done.map((s, i) => `<div class="set num"><span class="mu">Seria ${i + 1}</span><span><b>${fmt(s.weight)} kg × ${s.reps}</b> <button class="link" onclick="rmSet(${i})">usuń</button></span></div>`).join("")}
-      <div class="lab">Ciężar (kg)</div>
-      <div class="row"><div class="step"><button onclick="bump('w',-2.5)">−</button><input id="w" inputmode="decimal" value="${w === "" ? "" : fmt(w)}"><button onclick="bump('w',2.5)">+</button></div></div>
-      <div class="lab">Powtórzenia</div>
-      <div class="row"><div class="step"><button onclick="bump('r',-1)">−</button><input id="r" inputmode="numeric" value="${r}"><button onclick="bump('r',1)">+</button></div></div>
+    <div class="card"><h2>Ostatnio${S.prevDate ? ", " + S.prevDate : ""}</h2>${prev}</div>
+    <div class="card"><h2>Dzisiaj</h2>${today}${inputs}
       <div class="err" id="err"></div>
-      <button onclick="addSet()" style="width:100%;margin-top:6px">Dodaj serię</button></div>
+      <button onclick="addSet()" style="width:100%;margin-top:6px">${tm ? "Dodaj podejście" : "Dodaj serię"}</button></div>
     ${saveBar()}${nav()}`;
 }
 function bump(id, d) {
@@ -744,8 +744,15 @@ function bump(id, d) {
   el.value = fmt(Math.round(v * 100) / 100);
 }
 function addSet() {
-  const weight = num(document.getElementById("w").value), reps = parseInt(document.getElementById("r").value, 10);
-  if (isNaN(weight) || weight < 0 || !reps || reps < 1) { document.getElementById("err").textContent = "Wpisz ciężar i liczbę powtórzeń."; return; }
+  const g = id => document.getElementById(id), tm = !!S.cur.timed;
+  let weight = 0, reps;
+  if (tm) {
+    reps = (parseInt(g("mm").value, 10) || 0) * 60 + (parseInt(g("ss").value, 10) || 0);
+    if (reps < 1) { g("err").textContent = "Wpisz czas."; return; }
+  } else {
+    weight = num(g("w").value); reps = parseInt(g("r").value, 10);
+    if (isNaN(weight) || weight < 0 || !reps || reps < 1) { g("err").textContent = "Wpisz ciężar i liczbę powtórzeń."; return; }
+  }
   let en = entry(S.cur.id);
   if (!en) { en = { id: S.cur.id, sets: [] }; S.draft.push(en); }
   en.sets.push({ weight, reps });
@@ -785,7 +792,7 @@ function viewHist() {
       const names = Object.keys(by), n = w.sets.length;
       const d = new Date(w.performed_at);
       return `<details><summary><b>${d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" })}</b><span class="mu num">${names.length} ${pl(names.length, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}, ${n} ${pl(n, ["seria", "serie", "serii"])}</span></summary>
-        <div class="hx">${names.map(k => `<b>${esc(k)}</b><span class="mu num">${by[k].map(s => fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</span>`).join("")}
+        <div class="hx">${names.map(k => `<b>${esc(k)}</b><span class="mu num">${by[k].map(s => T(k) ? dur(s.reps) : fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</span>`).join("")}
         <div class="row" style="margin-top:14px"><button class="ghost" onclick="editWorkout('${w.id}')">Edytuj</button><button class="ghost" onclick="delWorkout('${w.id}')">Usuń trening</button></div></div></details>`;
     }).join("") : '<p class="mu">Brak zapisanych treningów. Pierwszy zapiszesz w zakładce Trening.</p>'}
     ${nav()}`;
@@ -874,13 +881,15 @@ async function saveRoutine() {
   S.edit = null; S.routines = null; viewRoutines();
 }
 
+const T = n => !!(S.ex.find(e => e.name === n) || {}).timed;
+const dur = sec => { sec = Number(sec) || 0; const m = Math.floor(sec / 60), r = sec % 60; return m ? m + " min" + (r ? " " + r + " s" : "") : r + " s"; };
 /* ---------- preview and editing ---------- */
 const sinp = (k, v, mode, h) => `<input inputmode="${mode}" value="${v}" onchange="${h}" aria-label="${k}">`;
 function viewSum() {
   const items = S.draft.map(d => ({ d, e: S.ex.find(x => x.id === d.id) })).filter(x => x.e);
   app.innerHTML = `<button class="link" onclick="S.sum=false;render()">‹ Wróć</button><h1>Twój trening</h1>
     <p class="mu">Możesz poprawić ciężar i powtórzenia przed zapisaniem.</p>
-    ${items.map(({ d, e }) => `<div class="card"><b>${esc(e.name)}</b>${d.sets.map((s, i) => `<div class="srow"><span class="mu" style="width:24px">${i + 1}.</span>${sinp("Ciężar", fmt(s.weight), "decimal", `setVal('${d.id}',${i},'weight',this.value)`)}<span class="mu">kg ×</span>${sinp("Powtórzenia", s.reps, "numeric", `setVal('${d.id}',${i},'reps',this.value)`)}<button class="link" onclick="delSet('${d.id}',${i})">usuń</button></div>`).join("")}</div>`).join("")}
+    ${items.map(({ d, e }) => `<div class="card"><b>${esc(e.name)}</b>${d.sets.map((s, i) => `<div class="srow"><span class="mu" style="width:24px">${i + 1}.</span>${e.timed ? sinp("Sekundy", s.reps, "numeric", `setVal('${d.id}',${i},'reps',this.value)`) + '<span class="mu">s</span>' : sinp("Ciężar", fmt(s.weight), "decimal", `setVal('${d.id}',${i},'weight',this.value)`) + '<span class="mu">kg ×</span>' + sinp("Powtórzenia", s.reps, "numeric", `setVal('${d.id}',${i},'reps',this.value)`)}<button class="link" onclick="delSet('${d.id}',${i})">usuń</button></div>`).join("")}</div>`).join("")}
     <button class="ghost" style="width:100%;margin-top:14px" onclick="S.sum=false;S.cur=null;render()">Dodaj kolejne ćwiczenie</button>
     <div class="save"><button onclick="saveWorkout()">Zakończ i zapisz</button></div>${nav()}`;
 }
@@ -903,7 +912,7 @@ function viewWE() {
   const E = S.we, names = [...new Set(E.sets.map(s => s.name))];
   const d = new Date(E.date).toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
   app.innerHTML = `<button class="link" onclick="S.we=null;viewHist()">‹ Historia</button><h1>Edytuj trening</h1><p class="mu">${d}</p>
-    ${names.map(n => { let i = 0; return `<div class="card"><b>${esc(n)}</b>${E.sets.map((s, k) => s.name === n && !s.del ? `<div class="srow"><span class="mu" style="width:24px">${++i}.</span>${sinp("Ciężar", fmt(s.weight), "decimal", `weVal(${k},'weight',this.value)`)}<span class="mu">kg ×</span>${sinp("Powtórzenia", s.reps, "numeric", `weVal(${k},'reps',this.value)`)}<button class="link" onclick="weDel(${k})">usuń</button></div>` : "").join("")}<button class="link" onclick="weAdd(${E.sets.findIndex(s => s.name === n)})">+ dodaj serię</button></div>`; }).join("")}
+    ${names.map(n => { let i = 0; return `<div class="card"><b>${esc(n)}</b>${E.sets.map((s, k) => s.name === n && !s.del ? `<div class="srow"><span class="mu" style="width:24px">${++i}.</span>${T(n) ? sinp("Sekundy", s.reps, "numeric", `weVal(${k},'reps',this.value)`) + '<span class="mu">s</span>' : sinp("Ciężar", fmt(s.weight), "decimal", `weVal(${k},'weight',this.value)`) + '<span class="mu">kg ×</span>' + sinp("Powtórzenia", s.reps, "numeric", `weVal(${k},'reps',this.value)`)}<button class="link" onclick="weDel(${k})">usuń</button></div>` : "").join("")}<button class="link" onclick="weAdd(${E.sets.findIndex(s => s.name === n)})">+ dodaj serię</button></div>`; }).join("")}
     <div class="err" id="err"></div><div class="save"><button onclick="saveWE()">Zapisz zmiany</button></div>${nav()}`;
 }
 function weVal(k, f, v) {
@@ -989,7 +998,7 @@ function viewRank() {
   if (!r.rows) loadRank();
   const g = r.groups.find(x => x.id === r.gid), rec = r.mode === "rec";
   const rows = (r.rows || []).slice().sort(rec ? (a, b) => b.e1rm - a.e1rm : (a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
-  const opts = S.ex.slice().sort((a, b) => a.name.localeCompare(b.name, "pl")).map(e => `<option value="${e.id}" ${e.id === r.ex ? "selected" : ""}>${esc(e.name)}</option>`).join("");
+  const opts = S.ex.filter(e => !e.timed).slice().sort((a, b) => a.name.localeCompare(b.name, "pl")).map(e => `<option value="${e.id}" ${e.id === r.ex ? "selected" : ""}>${esc(e.name)}</option>`).join("");
   const line = (x, i) => {
     const me = x.is_me ? " (Ty)" : "";
     const right = rec ? `<b>${fmt(Number(x.best_kg))} kg × ${x.best_reps}</b> <span class="mu">maks ${fmt(Number(x.e1rm))}</span>`
@@ -1051,7 +1060,8 @@ async function route(session) {
   S.user = session ? session.user : null;
   if (!S.user) { S.rk.groups = null; S.rk.rows = null; S.restored = false; S.stats = null; S.cal.data = null; S.nick = null; S.routines = null; S.hist = null; S.draft = []; S.routine = null; S.edit = null; }
   if (S.user && !S.ex.length) {
-    const { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name");
+    let { data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment,timed").order("name");
+    if (error) ({ data, error } = await sb.from("exercises").select("id,name,muscle_group,equipment").order("name"));
     if (error) S.msg = "Nie udało się pobrać ćwiczeń: " + error.message;
     S.ex = data || [];
   }
