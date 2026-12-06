@@ -76,6 +76,11 @@ select{width:auto;max-width:100%;padding:8px 12px;border-radius:12px;border:1px 
 .pn{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pv{color:var(--mu);font-size:13px;margin-bottom:6px}
 .pb2{border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:800;font-size:22px;color:#0a1128}
+.row input{min-width:0}
+.save .ghost{width:auto;padding:16px;background:var(--s2);color:var(--tx)}
+.srow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.srow input{text-align:center;font-weight:650;padding:11px 6px}
+.srow span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -557,7 +562,7 @@ const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
-const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", sum: false, we: null, rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => String(n).replace(".", ",");
@@ -572,10 +577,10 @@ const entry = id => S.draft.find(d => d.id === id);
 function nav() {
   return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button><button class="${S.tab === "rank" ? "on" : ""}" onclick="go('rank')">Ranking</button></nav>`;
 }
-function go(t) { S.tab = t; S.cur = null; S.edit = null; render(); }
+function go(t) { S.tab = t; S.cur = null; S.edit = null; S.sum = false; S.we = null; render(); }
 function saveBar() {
   const n = draftSets();
-  return n ? `<div class="save"><button onclick="saveWorkout()">Zakończ i zapisz: ${n} ${pl(n, ["seria", "serie", "serii"])}</button></div>` : "";
+  return n ? `<div class="save"><div class="row"><button class="ghost" onclick="S.sum=true;render()">Podgląd</button><button onclick="saveWorkout()" style="flex:1">Zapisz: ${n} ${pl(n, ["seria", "serie", "serii"])}</button></div></div>` : "";
 }
 
 /* ---------- auth ---------- */
@@ -761,12 +766,12 @@ async function saveWorkout() {
   S.draft.forEach(d => d.sets.forEach((s, i) => rows.push({ workout_id: wk.id, exercise_id: d.id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
   const { error: e2 } = await sb.from("sets").insert(rows);
   if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
-  S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; persist(); render();
+  S.sum = false; S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; persist(); render();
 }
 
 /* ---------- history ---------- */
 async function loadHist() {
-  const { data, error } = await sb.from("workouts").select("id,performed_at,sets(set_number,weight_kg,reps,exercises(name))").order("performed_at", { ascending: false }).limit(40);
+  const { data, error } = await sb.from("workouts").select("id,performed_at,sets(id,exercise_id,set_number,weight_kg,reps,exercises(name))").order("performed_at", { ascending: false }).limit(40);
   S.hist = error ? [] : data;
   if (error) S.msg = "Nie udało się pobrać historii: " + error.message;
   if (S.tab === "history") viewHist();
@@ -781,7 +786,7 @@ function viewHist() {
       const d = new Date(w.performed_at);
       return `<details><summary><b>${d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" })}</b><span class="mu num">${names.length} ${pl(names.length, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}, ${n} ${pl(n, ["seria", "serie", "serii"])}</span></summary>
         <div class="hx">${names.map(k => `<b>${esc(k)}</b><span class="mu num">${by[k].map(s => fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</span>`).join("")}
-        <div style="margin-top:14px"><button class="ghost" onclick="delWorkout('${w.id}')">Usuń trening</button></div></div></details>`;
+        <div class="row" style="margin-top:14px"><button class="ghost" onclick="editWorkout('${w.id}')">Edytuj</button><button class="ghost" onclick="delWorkout('${w.id}')">Usuń trening</button></div></div></details>`;
     }).join("") : '<p class="mu">Brak zapisanych treningów. Pierwszy zapiszesz w zakładce Trening.</p>'}
     ${nav()}`;
   S.msg = "";
@@ -867,6 +872,70 @@ async function saveRoutine() {
   const { error: e2 } = await sb.from("routine_exercises").insert(E.ids.map((x, i) => ({ routine_id: id, exercise_id: x, position: i })));
   if (e2) { box.textContent = "Nie udało się zapisać ćwiczeń: " + e2.message; return; }
   S.edit = null; S.routines = null; viewRoutines();
+}
+
+/* ---------- preview and editing ---------- */
+const sinp = (k, v, mode, h) => `<input inputmode="${mode}" value="${v}" onchange="${h}" aria-label="${k}">`;
+function viewSum() {
+  const items = S.draft.map(d => ({ d, e: S.ex.find(x => x.id === d.id) })).filter(x => x.e);
+  app.innerHTML = `<button class="link" onclick="S.sum=false;render()">‹ Wróć</button><h1>Twój trening</h1>
+    <p class="mu">Możesz poprawić ciężar i powtórzenia przed zapisaniem.</p>
+    ${items.map(({ d, e }) => `<div class="card"><b>${esc(e.name)}</b>${d.sets.map((s, i) => `<div class="srow"><span class="mu" style="width:24px">${i + 1}.</span>${sinp("Ciężar", fmt(s.weight), "decimal", `setVal('${d.id}',${i},'weight',this.value)`)}<span class="mu">kg ×</span>${sinp("Powtórzenia", s.reps, "numeric", `setVal('${d.id}',${i},'reps',this.value)`)}<button class="link" onclick="delSet('${d.id}',${i})">usuń</button></div>`).join("")}</div>`).join("")}
+    <button class="ghost" style="width:100%;margin-top:14px" onclick="S.sum=false;S.cur=null;render()">Dodaj kolejne ćwiczenie</button>
+    <div class="save"><button onclick="saveWorkout()">Zakończ i zapisz</button></div>${nav()}`;
+}
+function setVal(id, i, k, v) {
+  const en = entry(id), n = k === "weight" ? num(v) : parseInt(v, 10);
+  if (en && !isNaN(n) && n >= 0 && (k === "weight" || n > 0)) { en.sets[i][k] = n; persist(); }
+}
+function delSet(id, i) {
+  const en = entry(id);
+  en.sets.splice(i, 1);
+  if (!en.sets.length) S.draft = S.draft.filter(d => d !== en);
+  persist(); render();
+}
+function editWorkout(id) {
+  const w = S.hist.find(x => x.id === id);
+  S.we = { id, date: w.performed_at, sets: w.sets.slice().sort((a, b) => a.set_number - b.set_number).map(s => ({ id: s.id, ex: s.exercise_id, name: s.exercises.name, weight: Number(s.weight_kg), reps: s.reps, del: false })) };
+  S.tab = "history"; viewWE();
+}
+function viewWE() {
+  const E = S.we, names = [...new Set(E.sets.map(s => s.name))];
+  const d = new Date(E.date).toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+  app.innerHTML = `<button class="link" onclick="S.we=null;viewHist()">‹ Historia</button><h1>Edytuj trening</h1><p class="mu">${d}</p>
+    ${names.map(n => { let i = 0; return `<div class="card"><b>${esc(n)}</b>${E.sets.map((s, k) => s.name === n && !s.del ? `<div class="srow"><span class="mu" style="width:24px">${++i}.</span>${sinp("Ciężar", fmt(s.weight), "decimal", `weVal(${k},'weight',this.value)`)}<span class="mu">kg ×</span>${sinp("Powtórzenia", s.reps, "numeric", `weVal(${k},'reps',this.value)`)}<button class="link" onclick="weDel(${k})">usuń</button></div>` : "").join("")}<button class="link" onclick="weAdd(${E.sets.findIndex(s => s.name === n)})">+ dodaj serię</button></div>`; }).join("")}
+    <div class="err" id="err"></div><div class="save"><button onclick="saveWE()">Zapisz zmiany</button></div>${nav()}`;
+}
+function weVal(k, f, v) {
+  const s = S.we.sets[k], n = f === "weight" ? num(v) : parseInt(v, 10);
+  if (!isNaN(n) && n >= 0 && (f === "weight" || n > 0)) s[f] = n;
+}
+function weDel(k) { const s = S.we.sets[k]; if (s.id) s.del = true; else S.we.sets.splice(k, 1); viewWE(); }
+function weAdd(k) {
+  const E = S.we, base = E.sets.filter(s => s.name === E.sets[k].name && !s.del).pop() || E.sets[k];
+  E.sets.splice(E.sets.indexOf(base) + 1, 0, { id: null, ex: base.ex, name: base.name, weight: base.weight, reps: base.reps, del: false });
+  viewWE();
+}
+async function saveWE() {
+  const E = S.we, box = document.getElementById("err"), live = E.sets.filter(x => !x.del);
+  const fail = (m, e) => { box.textContent = m + e.message; };
+  if (!live.length) {
+    if (!confirm("Wszystkie serie usunięte. Usunąć cały trening?")) return;
+    const { error } = await sb.from("workouts").delete().eq("id", E.id);
+    if (error) return fail("Nie udało się usunąć: ", error);
+  } else {
+    const dels = E.sets.filter(x => x.del && x.id).map(x => x.id);
+    if (dels.length) { const { error } = await sb.from("sets").delete().in("id", dels); if (error) return fail("Nie udało się usunąć serii: ", error); }
+    const cnt = {};
+    live.forEach(x => { x.n = cnt[x.ex] = (cnt[x.ex] || 0) + 1; });
+    for (const x of live.filter(y => y.id)) {
+      const { error } = await sb.from("sets").update({ weight_kg: x.weight, reps: x.reps, set_number: x.n }).eq("id", x.id);
+      if (error) return fail("Nie udało się zapisać: ", error);
+    }
+    const add = live.filter(y => !y.id).map(x => ({ workout_id: E.id, exercise_id: x.ex, set_number: x.n, weight_kg: x.weight, reps: x.reps }));
+    if (add.length) { const { error } = await sb.from("sets").insert(add); if (error) return fail("Nie udało się dodać serii: ", error); }
+  }
+  S.we = null; S.hist = null; S.stats = null; S.cal.data = null; viewHist();
 }
 
 /* ---------- ranking ---------- */
@@ -971,7 +1040,9 @@ function render() {
   if (!S.user) return viewAuth();
   if (!S.nick) return viewNick();
   if (S.tab === "home") return viewHome();
-  if (S.tab === "history") return viewHist();
+  if (S.sum && S.draft.length) return viewSum();
+  S.sum = false;
+  if (S.tab === "history") return S.we ? viewWE() : viewHist();
   if (S.tab === "rank") return viewRank();
   if (S.tab === "routines") return S.edit ? viewEditor() : viewRoutines();
   S.cur ? viewEx() : viewList();
