@@ -456,6 +456,78 @@ Object.assign(MORE, {
   "Wznosy nóg leżąc": legRaise, "Deska boczna": sidePlank, "Rowerek": bicycle, "Rollout z kółkiem": rollout,
   "Uginanie nadgarstków": wrist, "Prostowanie nadgarstków": wrist,
 });
+function runner(t, kind) {
+  const A = !t;
+  const p = { head: [158, 80], sh: [150, 106], hip: [138, 186], fx: 12, fx2: 12, knee: A ? [180, 214] : [146, 242], ank: A ? [176, 258] : [140, 292], knee2: A ? [142, 242] : [114, 228], ank2: A ? [134, 292] : [84, 242] };
+  const a1 = A ? [[178, 134], [192, 112]] : [[116, 130], [98, 152]], a2 = A ? [[116, 130], [98, 152]] : [[178, 134], [192, 112]];
+  const far = L(p.sh, a2[0], 13, SK) + L(a2[0], a2[1], 11, SK) + C(a2[1], 6, SK);
+  const tm = kind === "outdoor" ? "" : R(70, 294, 172, 8, DK) + L([250, 130], [250, 296], 6, EQ) + L([250, 132], [224, 146], 6, EQ);
+  const s = tm + far + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, a1[0], a1[1]);
+  return kind === "incline" ? `<g transform="rotate(-7 150 296)">${s}</g>` : s;
+}
+function bike(t) {
+  const A = !t;
+  const p = { head: [192, 108], sh: [174, 136], hip: [122, 198], fx: 12, fx2: 12, knee: A ? [166, 230] : [178, 206], ank: A ? [152, 282] : [150, 244], knee2: A ? [178, 206] : [166, 230], ank2: A ? [150, 244] : [152, 282] };
+  const m = R(80, 294, 160, 6, DK) + C([206, 262], 18, CB) + L([122, 206], [122, 268], 7, EQ) + R(100, 190, 44, 8, DK) + L([122, 266], [150, 262], 6, EQ) + L([150, 262], [210, 150], 6, EQ) + L([204, 152], [222, 160], 6, EQ) + C([150, 262], 9, DK);
+  return m + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, [200, 152], [216, 164]);
+}
+function elliptical(t) {
+  const A = !t;
+  const p = { head: [152, 78], sh: [150, 106], hip: [148, 188], fx: 12, fx2: 12, knee: A ? [164, 238] : [140, 236], ank: A ? [176, 284] : [122, 290], knee2: A ? [140, 236] : [164, 238], ank2: A ? [122, 290] : [176, 284] };
+  const m = L([90, 296], [250, 296], 8, EQ) + L([234, 296], [234, 100], 8, EQ) + R(p.ank[0] - 16, p.ank[1] + 8, 34, 6, EQ) + R(p.ank2[0] - 16, p.ank2[1] + 8, 34, 6, EQ);
+  return m + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, A ? [178, 136] : [130, 138], A ? [212, 126] : [216, 150]);
+}
+function rower(t) {
+  const p = t ? { head: [90, 168], sh: [100, 194], hip: [112, 268], knee: [172, 254], ank: [214, 276], fx: 12 } : { head: [216, 172], sh: [200, 196], hip: [176, 268], knee: [208, 232], ank: [214, 278], fx: 12 };
+  const hand = t ? [132, 214] : [254, 206], el = t ? [116, 232] : [228, 200];
+  const m = L([60, 290], [250, 290], 8, EQ) + R(p.hip[0] - 18, 276, 36, 8, DK) + L([218, 262], [220, 290], 8, EQ) + C([262, 262], 24, CB) + L(hand, [250, 262], 2, "#5a6472");
+  return m + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, el, hand) + C(hand, 5, DK);
+}
+function stepper(t) {
+  const A = !t;
+  const p = { head: [152, 78], sh: [150, 106], hip: [148, 188], fx: 12, fx2: 12, knee: A ? [172, 222] : [150, 244], ank: A ? [178, 262] : [148, 292], knee2: A ? [150, 244] : [172, 222], ank2: A ? [148, 292] : [178, 262] };
+  const m = R(p.ank[0] - 18, p.ank[1] + 6, 40, 7, EQ) + R(p.ank2[0] - 18, p.ank2[1] + 6, 40, 7, EQ) + L([226, 300], [226, 120], 6, EQ) + L([226, 122], [208, 150], 6, EQ);
+  return m + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, [180, 138], [210, 152]);
+}
+function rope(t) {
+  const u = t ? -20 : 0;
+  const p = { ...STAND(), head: [150, 72 + u], sh: [150, 100 + u], hip: [150, 190 + u], knee: [150, 244 + u], ank: [150, 292 + u * 0.8], fx: 12, el: [162, 140 + u], hand: [186, 160 + u] };
+  const path = t ? "M186 160 C250 120 220 20 150 14 C80 18 70 120 134 160" : "M186 160 C250 200 230 296 150 298 C70 296 70 200 134 160";
+  return W(`<path d="${path}" fill="none" stroke="#e8ebef" stroke-width="2.5" stroke-linecap="round"/>` + body(p) + HL(p.knee, p.ank, 5, 0.15) + arm(p) + C([134, 160 + u], 5, SK));
+}
+function swim(t) {
+  const p = { head: [78, 246], sh: [102, 254], hip: [176, 258], knee: [214, t ? 262 : 252], ank: [252, t ? 252 : 270], fx: 0, face: -3 };
+  const fwd = [[76, 252], [50, 254]], back = [[126, 270], [152, 278]], n = t ? back : fwd, f = t ? fwd : back;
+  const far = L(p.sh, f[0], 13, SK) + L(f[0], f[1], 11, SK) + C(f[1], 6, SK);
+  return far + body(p) + HL(p.sh, p.hip, -8, 0.2) + ar(p, 0, n[0], n[1]) + R(20, 270, 260, 32, "rgba(63,132,255,.22)", 0) + L([20, 270], [280, 270], 2, "rgba(160,200,255,.7)");
+}
+function hang(t) {
+  const u = t ? -8 : 0;
+  const p = { head: [152, 106 + u], sh: [152, 134 + u], hip: [152, 220 + u], knee: [154, 258 + u], ank: [152, 288 + u], el: [156, 86 + u / 2], hand: [158, 38], fx: 8 };
+  return W(L([226, 34], [226, 300], 6, EQ) + L([226, 34], [158, 34], 6, EQ) + body(p) + arm(p) + HL(p.el, p.hand, 0, 0.1));
+}
+function farmer(t) {
+  const p = { ...STAND(), knee: t ? [128, 242] : [172, 242], ank: t ? [114, 292] : [182, 292], knee2: t ? [172, 242] : [128, 242], ank2: t ? [182, 292] : [114, 292], el: [152, 146], hand: [154, 194] };
+  return W(body(p) + arm(p) + HL(p.el, p.hand, 0, 0.1) + C([154, 208], 14, PT) + C([154, 208], 4, EQ));
+}
+function wallSit(t) {
+  const p = { head: [108, 120], sh: [104, 150], hip: [106, 226], knee: [172, 226], ank: [172, 294], fx: 12 };
+  const a = t ? [[146, 160], [186, 150]] : [[130, 188], [150, 214]];
+  return L([78, 60], [78, 300], 8, EQ) + body(p) + HL(p.hip, p.knee, -4, 0.2) + ar(p, 0, a[0], a[1]);
+}
+function plankHigh(t) {
+  const p = { head: [83, 230], sh: [108, 238], hip: [186, 262], knee: [224, 274], ank: [262, 286], fx: 12, face: -3, el: [106, 269], hand: [105, 297] };
+  return body(p) + HL(p.sh, p.hip, 8, 0.25).replace('stroke-width="7"', `stroke-width="${t ? 13 : 6}"`) + arm(p);
+}
+function hollow(t) {
+  const p = { head: [108, 254], sh: [132, 268], hip: [176, 284], knee: [224, 270], ank: [270, t ? 250 : 258], fx: -4 };
+  return body(p) + HL(p.sh, p.hip, -8, 0.3) + ar(p, 0, [108, 252], [84, t ? 230 : 240]);
+}
+Object.assign(MORE, {
+  "Bieżnia": t => runner(t, "tm"), "Bieg interwałowy": t => runner(t, "tm"), "Marsz pod górę na bieżni": t => runner(t, "incline"), "Bieg w terenie": t => runner(t, "outdoor"),
+  "Rower stacjonarny": bike, "Orbitrek": elliptical, "Ergometr wioślarski": rower, "Stepper (schody)": stepper, "Skakanka": rope, "Pływanie": swim,
+  "Wiszenie na drążku": hang, "Spacer farmera": farmer, "Przysiad przy ścianie": wallSit, "Deska na prostych rękach": plankHigh, "Hollow hold": hollow,
+});
 const MAP = {
   ...MORE,
   "Wyciskanie sztangi leżąc": t => flat(t, "bar"),
@@ -558,12 +630,13 @@ const DESC = {
 };
 DESC["Wyciskanie skos górny na suwnicy Smitha"] = ["Górna część klatki piersiowej", "przednie części barków, triceps", "Prowadnice stabilizują ruch, ławka na około 30 stopni."];
 DESC["Wiosłowanie T-barem"] = ["Środek pleców i najszerszy grzbietu", "biceps, tylne części barków, prostowniki grzbietu", "Tułów pochylony, ciągnij uchwyt do dolnej części klatki."];
+Object.assign(DESC, {"Bieżnia": ["Układ krążenia i nogi", "łydki, czworogłowe ud, pośladki", "Zacznij od krótkiego rozgrzania, sylwetka wyprostowana."], "Bieg interwałowy": ["Układ krążenia i nogi", "łydki, czworogłowe ud", "Na zmianę szybki bieg i spokojny trucht."], "Marsz pod górę na bieżni": ["Pośladki i łydki", "układ krążenia, dwugłowe ud", "Nie trzymaj się poręczy, tułów lekko pochylony."], "Rower stacjonarny": ["Układ krążenia i czworogłowe ud", "pośladki, łydki", "Siodełko na wysokości biodra."], "Orbitrek": ["Układ krążenia i całe nogi", "ramiona, core", "Płynny ruch bez uderzeń o podłoże."], "Ergometr wioślarski": ["Całe ciało i układ krążenia", "plecy, nogi, ramiona", "Najpierw nogi, potem plecy, na końcu ramiona."], "Stepper (schody)": ["Pośladki i czworogłowe ud", "łydki, układ krążenia", "Ciężar na całych stopach, poręcz tylko dla równowagi."], "Skakanka": ["Układ krążenia i łydki", "barki, core", "Skacz niezbyt wysoko, ruch idzie z nadgarstków."], "Pływanie": ["Całe ciało i układ krążenia", "barki, plecy, core", "Równomierny oddech i długi ruch ramion."], "Bieg w terenie": ["Układ krążenia i nogi", "łydki, stabilizatory stóp", "Uważaj na nierówny teren."], "Wiszenie na drążku": ["Chwyt i mięśnie przedramion", "najszerszy grzbietu, barki", "Wisząc, lekko ściągnij łopatki."], "Spacer farmera": ["Chwyt, przedramiona i trapezy", "core, nogi", "Prosta sylwetka, krótkie równe kroki."], "Przysiad przy ścianie": ["Czworogłowe ud", "pośladki, łydki", "Uda równolegle do podłogi, plecy dociśnięte do ściany."], "Deska na prostych rękach": ["Mięśnie brzucha i core", "barki, klatka piersiowa", "Nadgarstki pod barkami, ciało w jednej linii."], "Hollow hold": ["Prosty brzucha i core", "zginacze bioder", "Lędźwie dociśnięte do podłogi, nogi i barki uniesione."]});
 DESC["Step-upy (wejścia na podwyższenie)"] = DESC["Wejścia na podwyższenie"];
 const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke-width="1" opacity=".5"/>';
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
-const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", t0: null, sum: false, we: null, rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", t0: null, sum: false, we: null, rk: { groups: null, gid: null, view: "list", mode: "rec", metric: "wk", per: "month", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => String(n).replace(".", ",");
@@ -576,7 +649,7 @@ const draftSets = () => S.draft.reduce((n, d) => n + d.sets.length, 0);
 const entry = id => S.draft.find(d => d.id === id);
 
 function nav() {
-  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button><button class="${S.tab === "rank" ? "on" : ""}" onclick="go('rank')">Ranking</button></nav>`;
+  return `<nav><button class="${S.tab === "home" ? "on" : ""}" onclick="go('home')">Główna</button><button class="${S.tab === "train" ? "on" : ""}" onclick="go('train')">Trening</button><button class="${S.tab === "routines" ? "on" : ""}" onclick="go('routines')">Rutyny</button><button class="${S.tab === "history" ? "on" : ""}" onclick="go('history')">Historia</button><button class="${S.tab === "rank" ? "on" : ""}" onclick="go('rank')">Grupy</button></nav>`;
 }
 function go(t) { S.tab = t; S.cur = null; S.edit = null; S.sum = false; S.we = null; render(); }
 function saveBar() {
@@ -969,9 +1042,10 @@ async function loadGroups() {
 }
 async function loadRank() {
   const r = S.rk;
-  if (!r.ex) { const e = S.ex.find(x => x.name === "Wyciskanie sztangi leżąc") || S.ex[0]; r.ex = e && e.id; }
-  const rec = r.mode === "rec";
-  const { data, error } = await sb.rpc(rec ? "group_records" : "group_progress", rec ? { gid: r.gid, ex: r.ex } : { gid: r.gid, ex: r.ex, days: 30 });
+  if (!r.ex) { const e = S.ex.find(x => x.name === "Wyciskanie sztangi leżąc") || S.ex.find(x => !x.timed) || S.ex[0]; r.ex = e && e.id; }
+  const n = new Date(), since = r.per === "year" ? new Date(n.getFullYear(), 0, 1) : new Date(n.getFullYear(), n.getMonth(), 1);
+  const [fn, args] = r.mode === "rec" ? ["group_records", { gid: r.gid, ex: r.ex }] : r.mode === "prog" ? ["group_progress", { gid: r.gid, ex: r.ex, days: 30 }] : ["group_activity", { gid: r.gid, since: since.toISOString() }];
+  const { data, error } = await sb.rpc(fn, args);
   r.rows = error ? [] : data;
   r.err = error ? "Nie udało się pobrać rankingu: " + error.message : "";
   if (S.tab === "rank") viewRank();
@@ -981,54 +1055,64 @@ async function createGroup() {
   if (!n) { S.rk.err = "Wpisz nazwę grupy."; return viewRank(); }
   const { data, error } = await sb.rpc("create_group", { gname: n });
   if (error) { S.rk.err = "Nie udało się utworzyć grupy: " + error.message; return viewRank(); }
-  S.rk.err = ""; S.rk.gid = data && data.id; S.rk.groups = null; S.rk.rows = null; viewRank();
+  S.rk.err = ""; S.rk.gid = data && data.id; S.rk.view = "group"; S.rk.groups = null; S.rk.rows = null; viewRank();
 }
 async function joinGroup() {
   const c = document.getElementById("gc").value.trim();
   if (!c) { S.rk.err = "Wpisz kod zaproszenia."; return viewRank(); }
   const { data, error } = await sb.rpc("join_group", { invite: c });
   if (error) { S.rk.err = "Nie udało się dołączyć: " + error.message; return viewRank(); }
-  S.rk.err = ""; S.rk.gid = data; S.rk.groups = null; S.rk.rows = null; viewRank();
+  S.rk.err = ""; S.rk.gid = data; S.rk.view = "group"; S.rk.groups = null; S.rk.rows = null; viewRank();
 }
 async function leaveGroup() {
   if (!confirm("Opuścić tę grupę? Znajomi przestaną widzieć Twoje wyniki.")) return;
   const { error } = await sb.from("group_members").delete().eq("group_id", S.rk.gid).eq("user_id", S.user.id);
   if (error) { alert("Nie udało się opuścić grupy: " + error.message); return; }
-  S.rk.gid = null; S.rk.groups = null; S.rk.rows = null; viewRank();
+  S.rk.gid = null; S.rk.view = "list"; S.rk.groups = null; S.rk.rows = null; viewRank();
+}
+function openGroup(id) { const r = S.rk; r.gid = id; r.view = "group"; r.rows = null; r.err = ""; viewRank(); }
+async function shareCode(c) {
+  const t = "Dołącz do mojej grupy w Dzienniku treningowym. Kod zaproszenia: " + c;
+  try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(c); alert("Kod skopiowany: " + c); } } catch (e) {}
 }
 function viewRank() {
   const r = S.rk;
-  if (!r.groups) { app.innerHTML = `<h1>Ranking</h1><p class="mu">Wczytuję…</p>${nav()}`; return loadGroups(); }
-  if (!r.groups.length) {
-    app.innerHTML = `<h1>Ranking</h1><p class="mu">Porównuj wyniki ze znajomymi. Widzicie tylko swoje rekordy i postęp, treningi zostają prywatne.</p>
+  if (!r.groups) { app.innerHTML = `<h1>Grupy</h1><p class="mu">Wczytuję…</p>${nav()}`; return loadGroups(); }
+  if (r.view !== "group" || !r.groups.some(x => x.id === r.gid)) {
+    app.innerHTML = `<h1>Grupy</h1><p class="mu">Twórz grupy ze znajomymi i porównujcie wyniki. Treningi zostają prywatne, widać tylko rekordy i podsumowania.</p>
+      ${r.groups.map(g => `<button class="ex" onclick="openGroup('${g.id}')"><span class="n">${esc(g.name)}</span><small>kod ${esc(g.code)}</small></button>`).join("")}
       <div class="card"><h2>Utwórz grupę</h2><input id="gn" placeholder="Nazwa grupy"><button style="width:100%;margin-top:10px" onclick="createGroup()">Utwórz</button></div>
       <div class="card"><h2>Dołącz kodem</h2><input id="gc" placeholder="Kod zaproszenia" autocapitalize="characters"><button class="ghost" style="width:100%;margin-top:10px" onclick="joinGroup()">Dołącz</button></div>
       <div class="err">${esc(r.err)}</div>${nav()}`;
     return;
   }
   if (!r.rows) loadRank();
-  const g = r.groups.find(x => x.id === r.gid), rec = r.mode === "rec";
-  const rows = (r.rows || []).slice().sort(rec ? (a, b) => b.e1rm - a.e1rm : (a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
-  const opts = S.ex.filter(e => !e.timed).slice().sort((a, b) => a.name.localeCompare(b.name, "pl")).map(e => `<option value="${e.id}" ${e.id === r.ex ? "selected" : ""}>${esc(e.name)}</option>`).join("");
-  const line = (x, i) => {
-    const me = x.is_me ? " (Ty)" : "";
-    const right = rec ? `<b>${fmt(Number(x.best_kg))} kg × ${x.best_reps}</b> <span class="mu">maks ${fmt(Number(x.e1rm))}</span>`
-      : x.pct == null ? '<span class="mu">za mało danych</span>' : `<b>${x.pct > 0 ? "+" : ""}${fmt(Number(x.pct))}%</b> <span class="mu">${fmt(Number(x.before_e1rm))} → ${fmt(Number(x.now_e1rm))} kg</span>`;
-    return `<div class="set num"><span><b>${i + 1}.</b> ${esc(x.nickname)}${me}</span><span>${right}</span></div>`;
-  };
-  const ok = x => rec || x.pct != null;
+  const g = r.groups.find(x => x.id === r.gid), m = r.mode, kgm = r.metric === "kg";
+  const key = x => m === "rec" ? Number(x.e1rm) : m === "prog" ? (x.pct == null ? -1e9 : Number(x.pct)) : kgm ? Number(x.kg) : Number(x.workouts);
+  const rows = (r.rows || []).slice().sort((a, b) => key(b) - key(a));
+  const ok = x => m === "prog" ? x.pct != null : m === "act" ? key(x) > 0 : true;
   const pod = rows.filter(ok).slice(0, 3), rest = rows.filter(x => !pod.includes(x));
-  const val = x => rec ? `${fmt(Number(x.best_kg))} kg × ${x.best_reps}` : `${x.pct > 0 ? "+" : ""}${fmt(Number(x.pct))}%`;
+  const wk = x => `${x.workouts} ${pl(Number(x.workouts), ["trening", "treningi", "treningów"])}`;
+  const val = x => m === "rec" ? `${fmt(Number(x.best_kg))} kg × ${x.best_reps}` : m === "prog" ? `${x.pct > 0 ? "+" : ""}${fmt(Number(x.pct))}%` : kgm ? kgfmt(Number(x.kg)) : wk(x);
+  const line = (x, i) => {
+    const right = m === "rec" ? `<b>${val(x)}</b> <span class="mu">maks ${fmt(Number(x.e1rm))}</span>`
+      : m === "prog" ? (x.pct == null ? '<span class="mu">za mało danych</span>' : `<b>${val(x)}</b> <span class="mu">${fmt(Number(x.before_e1rm))} → ${fmt(Number(x.now_e1rm))} kg</span>`)
+      : `<b>${val(x)}</b> <span class="mu">${kgm ? wk(x) : kgfmt(Number(x.kg))}</span>`;
+    return `<div class="set num"><span><b>${i + 1}.</b> ${esc(x.nickname)}${x.is_me ? " (Ty)" : ""}</span><span>${right}</span></div>`;
+  };
   const medal = ["#f2c14e", "#c9d3ea", "#d98f5a"], hh = [112, 86, 66];
   const pcol = i => pod[i] ? `<div class="pcol"><div class="pn">${esc(pod[i].nickname)}${pod[i].is_me ? " (Ty)" : ""}</div><div class="pv num">${val(pod[i])}</div><div class="pb2" style="height:${hh[i]}px;background:${medal[i]}">${i + 1}</div></div>` : '<div class="pcol"></div>';
   const podHtml = r.rows && pod.length ? `<div class="podium">${[1, 0, 2].map(pcol).join("")}</div>` : "";
-  const listHtml = !r.rows ? '<div class="card"><p class="mu">Wczytuję…</p></div>' : !rows.length ? '<div class="card"><p class="mu">Nikt jeszcze nie zapisał tego ćwiczenia.</p></div>' : rest.length ? `<div class="card">${rest.map((x, i) => line(x, i + pod.length)).join("")}</div>` : "";
-  app.innerHTML = `<h1>Ranking</h1>
-    ${r.groups.length > 1 ? `<div class="chips">${r.groups.map(x => `<button class="chip ${x.id === r.gid ? "on" : ""}" onclick="S.rk.gid='${x.id}';S.rk.rows=null;viewRank()">${esc(x.name)}</button>`).join("")}</div>` : ""}
-    <p class="mu">Grupa: <b>${esc(g.name)}</b>. Kod zaproszenia: <b>${esc(g.code)}</b></p>
-    <div class="chips"><button class="chip ${rec ? "on" : ""}" onclick="S.rk.mode='rec';S.rk.rows=null;viewRank()">Rekordy</button><button class="chip ${rec ? "" : "on"}" onclick="S.rk.mode='prog';S.rk.rows=null;viewRank()">Postęp</button></div>
-    <select aria-label="Ćwiczenie" onchange="S.rk.ex=this.value;S.rk.rows=null;viewRank()">${opts}</select>
-    <p class="mu" style="margin:10px 0 0;font-size:13px">${rec ? "Najlepsza seria i szacowany maks na jedno powtórzenie." : "Zmiana szacowanego maksa: ostatnie 30 dni na tle wcześniejszych wyników."}</p>
+  const listHtml = !r.rows ? '<div class="card"><p class="mu">Wczytuję…</p></div>' : !rows.length ? '<div class="card"><p class="mu">Nikt jeszcze nie zapisał wyników.</p></div>' : rest.length ? `<div class="card">${rest.map((x, i) => line(x, i + pod.length)).join("")}</div>` : "";
+  const chip = (on, h, t) => `<button class="chip ${on ? "on" : ""}" onclick="${h};S.rk.rows=null;viewRank()">${t}</button>`;
+  const opts = S.ex.filter(e => !e.timed).slice().sort((a, b) => a.name.localeCompare(b.name, "pl")).map(e => `<option value="${e.id}" ${e.id === r.ex ? "selected" : ""}>${esc(e.name)}</option>`).join("");
+  const ctl = m === "act" ? `<div class="chips">${chip(!kgm, "S.rk.metric='wk'", "Treningi")}${chip(kgm, "S.rk.metric='kg'", "Kilogramy")}${chip(r.per !== "year", "S.rk.per='month'", "Miesiąc")}${chip(r.per === "year", "S.rk.per='year'", "Rok")}</div>`
+    : `<select aria-label="Ćwiczenie" onchange="S.rk.ex=this.value;S.rk.rows=null;viewRank()">${opts}</select>`;
+  const note = m === "rec" ? "Najlepsza seria i szacowany maks na jedno powtórzenie." : m === "prog" ? "Zmiana szacowanego maksa: ostatnie 30 dni na tle wcześniejszych wyników." : "Liczba treningów i suma podniesionych kilogramów w wybranym okresie.";
+  app.innerHTML = `<button class="link" onclick="S.rk.view='list';viewRank()">‹ Grupy</button><h1>${esc(g.name)}</h1>
+    <div class="card" style="margin-top:8px"><div class="row between"><span class="mu">Kod zaproszenia</span><b style="letter-spacing:.1em;font-size:20px">${esc(g.code)}</b></div><button class="ghost" style="width:100%;margin-top:10px" onclick="shareCode('${esc(g.code)}')">Udostępnij kod</button></div>
+    <div class="chips">${chip(m === "rec", "S.rk.mode='rec'", "Rekordy")}${chip(m === "prog", "S.rk.mode='prog'", "Postęp")}${chip(m === "act", "S.rk.mode='act'", "Aktywność")}</div>
+    ${ctl}<p class="mu" style="margin:10px 0 0;font-size:13px">${note}</p>
     ${podHtml}${listHtml}
     <div class="err">${esc(r.err)}</div>
     <button class="link" onclick="leaveGroup()">Opuść grupę</button>${nav()}`;
