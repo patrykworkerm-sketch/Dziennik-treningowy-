@@ -81,6 +81,7 @@ select{width:auto;max-width:100%;padding:8px 12px;border-radius:12px;border:1px 
 .srow{display:flex;gap:8px;align-items:center;margin-top:10px}
 .srow input{text-align:center;font-weight:650;padding:11px 6px}
 .srow span{white-space:nowrap}
+.tmr{color:var(--mu);font-weight:650;min-width:52px;text-align:center}
 </style>
 </head>
 <body>
@@ -562,7 +563,7 @@ const ground = '<line x1="20" y1="300" x2="280" y2="300" stroke="#8795a6" stroke
 const panel = (n, top) => `<svg viewBox="0 60 300 250" aria-hidden="true">${ground}${MAP[n](top)}</svg>`;
 return { has: n => !!MAP[n], desc: n => DESC[n], html: n => `<div class="fig"><div class="pa">${panel(n, false)}</div><div class="pb">${panel(n, true)}</div></div>` };
 })();
-const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", sum: false, we: null, rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
+const S = { user: null, ex: [], group: "", cur: null, prev: [], prevDate: "", draft: [], tab: "home", mode: "in", nick: null, hist: null, msg: "", t0: null, sum: false, we: null, rk: { groups: null, gid: null, mode: "rec", ex: null, rows: null, err: "" }, cal: { y: new Date().getFullYear(), m: new Date().getMonth(), data: null, sel: null }, stats: null, routines: null, routine: null, showAll: false, edit: null, pq: "", eg: "" };
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => String(n).replace(".", ",");
@@ -580,7 +581,7 @@ function nav() {
 function go(t) { S.tab = t; S.cur = null; S.edit = null; S.sum = false; S.we = null; render(); }
 function saveBar() {
   const n = draftSets();
-  return n ? `<div class="save"><div class="row"><button class="ghost" onclick="S.sum=true;render()">Podgląd</button><button onclick="saveWorkout()" style="flex:1">Zapisz: ${n} ${pl(n, ["seria", "serie", "serii"])}</button></div></div>` : "";
+  return n ? `<div class="save"><div class="row"><button class="ghost" onclick="S.sum=true;render()">Podgląd</button><span class="tmr num">${tmTxt()}</span><button onclick="saveWorkout()" style="flex:1">Zapisz: ${n} ${pl(n, ["seria", "serie", "serii"])}</button></div></div>` : "";
 }
 
 /* ---------- auth ---------- */
@@ -684,7 +685,7 @@ function viewHome() {
     <h2 style="margin-top:24px">Zacznij trening</h2>
     ${!S.routines ? '<p class="mu">Wczytuję…</p>' : S.routines.map(r => `<button class="ex" onclick="startRoutine('${r.id}')"><span class="n">${esc(r.name)}</span><small>Rozpocznij</small></button>`).join("")}
     <button class="ghost" style="width:100%;margin-top:10px" onclick="S.routine=null;S.showAll=false;go('train')">Trening bez planu</button>
-    ${draftSets() ? `<button style="width:100%;margin-top:10px" onclick="go('train')">Wróć do treningu w toku</button>` : ""}
+    ${draftSets() ? `<button style="width:100%;margin-top:10px" onclick="go('train')">Wróć do treningu w toku · <span class="tmr">${tmTxt()}</span></button>` : ""}
     ${nav()}`;
 }
 
@@ -756,6 +757,7 @@ function addSet() {
   let en = entry(S.cur.id);
   if (!en) { en = { id: S.cur.id, sets: [] }; S.draft.push(en); }
   en.sets.push({ weight, reps });
+  if (!S.t0) S.t0 = Date.now();
   persist();
   viewEx();
 }
@@ -763,22 +765,28 @@ function rmSet(i) {
   const en = entry(S.cur.id);
   en.sets.splice(i, 1);
   if (!en.sets.length) S.draft = S.draft.filter(d => d !== en);
+  if (!S.draft.length) S.t0 = null;
   persist();
   viewEx();
 }
 async function saveWorkout() {
-  const { data: wk, error } = await sb.from("workouts").insert({ user_id: S.user.id }).select().single();
+  const started = S.t0 || Date.now(), dsec = Math.round((Date.now() - started) / 1000), iso = new Date(started).toISOString();
+  let ins = await sb.from("workouts").insert({ user_id: S.user.id, performed_at: iso, duration_sec: dsec }).select().single();
+  if (ins.error) ins = await sb.from("workouts").insert({ user_id: S.user.id, performed_at: iso }).select().single();
+  const { data: wk, error } = ins;
   if (error) { alert("Nie udało się zapisać treningu: " + error.message); return; }
   const rows = [];
   S.draft.forEach(d => d.sets.forEach((s, i) => rows.push({ workout_id: wk.id, exercise_id: d.id, set_number: i + 1, weight_kg: s.weight, reps: s.reps })));
   const { error: e2 } = await sb.from("sets").insert(rows);
   if (e2) { alert("Nie udało się zapisać serii: " + e2.message); return; }
-  S.sum = false; S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; persist(); render();
+  S.t0 = null; S.sum = false; S.draft = []; S.cur = null; S.hist = null; S.stats = null; S.cal.data = null; S.routine = null; S.showAll = false; S.tab = "history"; persist(); render();
 }
 
 /* ---------- history ---------- */
 async function loadHist() {
-  const { data, error } = await sb.from("workouts").select("id,performed_at,sets(id,exercise_id,set_number,weight_kg,reps,exercises(name))").order("performed_at", { ascending: false }).limit(40);
+  const q = c => sb.from("workouts").select("id,performed_at," + c + "sets(id,exercise_id,set_number,weight_kg,reps,exercises(name))").order("performed_at", { ascending: false }).limit(40);
+  let { data, error } = await q("duration_sec,");
+  if (error) ({ data, error } = await q(""));
   S.hist = error ? [] : data;
   if (error) S.msg = "Nie udało się pobrać historii: " + error.message;
   if (S.tab === "history") viewHist();
@@ -791,7 +799,7 @@ function viewHist() {
       w.sets.sort((a, b) => a.set_number - b.set_number).forEach(s => (by[s.exercises.name] = by[s.exercises.name] || []).push(s));
       const names = Object.keys(by), n = w.sets.length;
       const d = new Date(w.performed_at);
-      return `<details><summary><b>${d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" })}</b><span class="mu num">${names.length} ${pl(names.length, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}, ${n} ${pl(n, ["seria", "serie", "serii"])}</span></summary>
+      return `<details><summary><b>${d.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" })}</b><span class="mu num">${names.length} ${pl(names.length, ["ćwiczenie", "ćwiczenia", "ćwiczeń"])}, ${n} ${pl(n, ["seria", "serie", "serii"])}${w.duration_sec ? ", " + Math.max(1, Math.round(w.duration_sec / 60)) + " min" : ""}</span></summary>
         <div class="hx">${names.map(k => `<b>${esc(k)}</b><span class="mu num">${by[k].map(s => T(k) ? dur(s.reps) : fmt(Number(s.weight_kg)) + "×" + s.reps).join("  ")}</span>`).join("")}
         <div class="row" style="margin-top:14px"><button class="ghost" onclick="editWorkout('${w.id}')">Edytuj</button><button class="ghost" onclick="delWorkout('${w.id}')">Usuń trening</button></div></div></details>`;
     }).join("") : '<p class="mu">Brak zapisanych treningów. Pierwszy zapiszesz w zakładce Trening.</p>'}
@@ -881,6 +889,8 @@ async function saveRoutine() {
   S.edit = null; S.routines = null; viewRoutines();
 }
 
+const tmTxt = () => { if (!S.t0) return ""; const s = Math.max(0, Math.floor((Date.now() - S.t0) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`; };
+setInterval(() => document.querySelectorAll(".tmr").forEach(el => { el.textContent = tmTxt(); }), 1000);
 const T = n => !!(S.ex.find(e => e.name === n) || {}).timed;
 const dur = sec => { sec = Number(sec) || 0; const m = Math.floor(sec / 60), r = sec % 60; return m ? m + " min" + (r ? " " + r + " s" : "") : r + " s"; };
 /* ---------- preview and editing ---------- */
@@ -901,6 +911,7 @@ function delSet(id, i) {
   const en = entry(id);
   en.sets.splice(i, 1);
   if (!en.sets.length) S.draft = S.draft.filter(d => d !== en);
+  if (!S.draft.length) S.t0 = null;
   persist(); render();
 }
 function editWorkout(id) {
@@ -1029,7 +1040,7 @@ function persist() {
     if (!S.user) return;
     const k = "dziennik:" + S.user.id;
     if (!S.draft.length && !S.routine) localStorage.removeItem(k);
-    else localStorage.setItem(k, JSON.stringify({ d: S.draft, r: S.routine, t: Date.now() }));
+    else localStorage.setItem(k, JSON.stringify({ d: S.draft, r: S.routine, t: Date.now(), s: S.t0 }));
   } catch (e) {}
 }
 function restoreDraft() {
@@ -1040,6 +1051,7 @@ function restoreDraft() {
     if (!o || Date.now() - o.t > 18 * 3600 * 1000) { localStorage.removeItem(k); return; }
     S.draft = (o.d || []).filter(d => S.ex.some(e => e.id === d.id));
     S.routine = o.r || null;
+    S.t0 = o.s || null;
     if (S.draft.length || S.routine) { S.tab = "train"; S.cur = null; S.showAll = false; }
   } catch (e) {}
 }
